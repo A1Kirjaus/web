@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+
+const platforms = [
+  { name: 'macOS', detail: 'Apple Silicon · Intel · macOS 13+', status: 'Saatavilla kutsutuille testaajille' },
+  { name: 'Windows', detail: 'Windows 10/11 · 64-bit', status: 'Tulossa pian' },
+  { name: 'Linux', detail: 'Ubuntu 22.04+, AppImage', status: 'Tulossa pian' }
+];
+---
+<Base title="Lataa A1 Kirjaus" description="Lataa A1 Kirjaus macOS-, Windows- tai Linux-koneellesi. Kirjanpidon ydintoiminnot ovat ilmaisia.">
+  <section class="a1-container pt-16 pb-10">
+    <p class="a1-label mb-4">Lataa</p>
+    <h1 class="a1-h1">Lataa A1 Kirjaus omalle koneellesi.</h1>
+    <p class="a1-prose mt-6 max-w-2xl">
+      A1 Kirjaus on työpöytäsovellus. Kirjanpito tallennetaan paikallisesti omalle koneellesi.
+      Kirjanpidon ydintoiminnot toimivat ilman tilausta. Tekoälyavustajan käyttöön tarvitset
+      maksullisen tilauksen ja aktivointikoodin, joka lähetetään sähköpostiisi tilauksen
+      yhteydessä.
+    </p>
+  </section>
+
+  <section class="a1-container pb-16" aria-label="Asennuspaketit">
+    <div class="grid gap-4 md:grid-cols-3">
+      {platforms.map((p) => (
+        <article class="a1-card flex flex-col">
+          <h2 class="a1-h3">{p.name}</h2>
+          <p class="mt-2 text-[13px] text-a1-muted">{p.detail}</p>
+          <p class="a1-prose mt-5 text-[14px] flex-1">{p.status}</p>
+          <button type="button" class="a1-btn-ghost mt-6 opacity-60 cursor-not-allowed" disabled aria-disabled="true">
+            Latauslinkki tulossa
+          </button>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="a1-container pb-24" aria-label="Testaajille">
+    <div class="a1-card md:p-10">
+      <span class="a1-label">Suljettu testaus</span>
+      <h2 class="a1-h3 mt-2">Haluatko mukaan testaajaksi?</h2>
+      <p class="a1-prose mt-3 max-w-2xl">
+        Ennen kaupallista käynnistystä A1 Kirjaus on saatavilla rajatulle joukolle testaajia.
+        Lähetä viesti, niin saat asennuspaketin ja ohjeet käyttöön.
+      </p>
+      <a href="mailto:info@a1kirjaus.com?subject=A1%20Kirjaus%20testaajaksi" class="a1-btn-primary mt-6">
+        Pyydä testipaketti
+      </a>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Tietosuoja — A1 Kirjaus" description="A1 Kirjauksen tietosuojaa koskevat periaatteet.">
+  <section class="a1-container pt-16 pb-24 max-w-prose">
+    <p class="a1-label mb-4">Tietosuoja</p>
+    <h1 class="a1-h1">Tietosuojaseloste</h1>
+
+    <p class="a1-prose mt-6">
+      Tämä sivu sisältää tietosuojaselosteen luonnoksen. Lopullinen, GDPR- ja
+      tietosuojalain mukainen versio julkaistaan ennen kaupallista käynnistystä.
+    </p>
+
+    <h2 class="a1-h3 mt-10">Ohjelman toimintaperiaate</h2>
+    <p class="a1-prose mt-3">
+      A1 Kirjaus on työpöytäsovellus. Kirjanpitotietosi tallennetaan paikallisesti omalle
+      koneellesi SQLite-tietokantatiedostoon. A1 Kirjaus ei lähetä tositteita, kirjauksia tai
+      muita kirjanpitotietoja ulkopuolelle ilman lupaa.
+    </p>
+
+    <h2 class="a1-h3 mt-8">Tekoälytoiminnot</h2>
+    <p class="a1-prose mt-3">
+      Kun käytät A1 Kirjauksen tekoälyavustajaa, kyseiseen pyyntöön tarvittava tieto — kuten
+      tositteen tekstisisältö tai pankkitiliotteen rivin kuvaus — lähetetään Anthropicin
+      Claude-mallille analyysia varten. Vastaus palautuu sovellukseen ja AI-avustajan
+      ehdotus näytetään sinulle. Voit hyväksyä tai hylätä ehdotuksen.
+    </p>
+
+    <h2 class="a1-h3 mt-8">Tilaus- ja maksutiedot</h2>
+    <p class="a1-prose mt-3">
+      Kun teet maksullisen tilauksen, maksunvälittäjä käsittelee maksutietosi.
+      A1 Kirjauksen ylläpitäjä tallentaa tilauksen tilan, sähköpostiosoitteen, valitun tason ja
+      laskutustapahtumat aktivointi- ja laskutustarkoituksiin.
+    </p>
+
+    <h2 class="a1-h3 mt-8">Yhteystiedot</h2>
+    <p class="a1-prose mt-3">
+      Tietosuojaa koskevat tiedustelut: <a href="mailto:tietosuoja@a1kirjaus.com" class="text-a1-green underline-offset-4 hover:underline">tietosuoja@a1kirjaus.com</a>.
+    </p>
+  </section>
+</Base>

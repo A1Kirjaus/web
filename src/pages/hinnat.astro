@@ -1,0 +1,185 @@
+---
+import Base from '../layouts/Base.astro';
+
+// Stripe Price IDs — sandbox (test) mode. Swap to live IDs before public launch.
+// Visible prices intentionally placeholders (XX.xx €) until A1 Kirjaus Oy is
+// incorporated and final pricing is locked. Rationale: site is currently used
+// for funding discussions, not customer acquisition; committing to specific
+// numbers prematurely would constrain pricing negotiation.
+const tiers = [
+  {
+    id: 'price_1TWgZJBGdA9YBOasYa09oUCp',
+    name: 'Mikro',
+    price: 'XX.xx €',
+    ops: 'Noin 10 tositetta / kk',
+    full: '+XX.xx € / kk',
+    highlight: false
+  },
+  {
+    id: 'price_1TWgaMBGdA9YBOas63Of0MJn',
+    name: 'Starter',
+    price: 'XX.xx €',
+    ops: 'Noin 50 tositetta / kk',
+    full: '+XX.xx € / kk',
+    highlight: false
+  },
+  {
+    id: 'price_1TWgasBGdA9YBOaspWHPQ4gv',
+    name: 'Pro',
+    price: 'XX.xx €',
+    ops: 'Noin 300 tositetta / kk',
+    full: '+XX.xx € / kk',
+    highlight: true
+  },
+  {
+    id: 'price_1TWgbHBGdA9YBOasgHCNr76w',
+    name: 'Toimisto',
+    price: 'XX.xx €',
+    ops: '5 yritystä, runsas käyttö',
+    full: 'Kysy tarjous',
+    highlight: false
+  }
+];
+
+const faqs = [
+  {
+    q: 'Mitä lasketaan yhdeksi tositteeksi?',
+    a: 'Yksi tosite tarkoittaa yhtä dokumenttia tai pankkitiliotteen riviä, jonka tekoäly käsittelee — esimerkiksi kuittia, ostolaskua tai tilitapahtuman riviä. Kuukausimäärät ovat ohjeellisia; pieni ylitys ei keskeytä käyttöä, mutta jatkuvasti tason yli kuluvasta käytöstä keskustelemme yhdessä.'
+  },
+  {
+    q: 'Kuka tarkistaa täysipalvelun kirjaukset?',
+    a: 'Täysipalvelussa kirjaukset tarkistaa lisensoitu kirjanpitäjä ennen ilmoitusten toimittamista Verohallinnolle ja PRH:lle.'
+  },
+  {
+    q: 'Voiko tilauksen peruuttaa koska tahansa?',
+    a: 'Kyllä. Kuukausitilauksen voi peruuttaa milloin tahansa ilman pitkää sitoutumista. Käyttöoikeus jatkuu maksetun kauden loppuun.'
+  },
+  {
+    q: 'Miten laskutus toimii?',
+    a: 'Itsepalvelutilaukset laskutetaan luottokortilla maksunvälittäjän kautta. Suuremmat toimisto- ja yritysasiakkuudet voidaan myöhemmin laskuttaa erillisellä sopimuksella ja verkkolaskulla.'
+  }
+];
+---
+<Base title="Hinnat — A1 Kirjaus" description="A1 Kirjauksen hinnoittelu. Kirjanpidon ydintoiminnot ilmaiseksi, tekoälyavustaja maksulliseen tilaukseen.">
+  <section class="a1-container pt-8 pb-4">
+    <div class="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <strong>Esikatselu — hinnat alustavia.</strong>
+      Lopullinen hinnoittelu vahvistetaan A1 Kirjaus Oy:n perustamisen yhteydessä.
+      Sivu on tällä hetkellä rakenteen ja sisällön luonnos rahoituskeskusteluja varten.
+    </div>
+  </section>
+
+  <section class="a1-container pb-10">
+    <p class="a1-label mb-4">Hinnat</p>
+    <h1 class="a1-h1">Aloita ilmaiseksi. Avaa AI tilauksella.</h1>
+    <p class="a1-prose mt-5 max-w-2xl">
+      Kirjanpidon ydintoiminnot ovat aina ilmaisia. Maksullinen tilaus avaa tekoälyavustajan,
+      joka ehdottaa kirjauksia ja luokittelee pankkitiliotteen rivejä. Voit halutessasi lisätä
+      täysipalvelun, jolloin lisensoitu kirjanpitäjä tarkistaa kirjaukset ja toimittaa
+      ilmoitukset puolestasi.
+    </p>
+  </section>
+
+  <section class="a1-container pb-10" aria-label="Ilmainen taso">
+    <div class="a1-card md:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+      <div>
+        <span class="a1-label">Ilmainen</span>
+        <h2 class="a1-h3 mt-2">Kirjanpito-ohjelma ilman tilausta</h2>
+        <p class="a1-prose mt-2 text-[15px] max-w-xl">
+          Lataa A1 Kirjaus ja käytä kirjauksia, laskutusta, ALV-ilmoituksia, raportteja ja
+          arkistoa rajoituksetta. Tekoälyavustaja ei ole käytössä ilman tilausta.
+        </p>
+      </div>
+      <a href="/lataa" class="a1-btn-ghost shrink-0">Lataa ilmaiseksi</a>
+    </div>
+  </section>
+
+  <section class="a1-container pb-10" aria-label="Tilaustasot">
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      {tiers.map((t) => (
+        <article class:list={[
+          'a1-card flex flex-col',
+          t.highlight && 'ring-1 ring-a1-green/40 border-a1-green/40'
+        ]}>
+          <div class="flex items-baseline justify-between">
+            <h3 class="a1-h3">{t.name}</h3>
+            {t.highlight && <span class="a1-label text-a1-green">Suosituin</span>}
+          </div>
+          <div class="mt-3 flex items-baseline gap-1.5">
+            <span class="font-serif text-3xl text-a1-ink tabular-nums">{t.price}</span>
+            <span class="text-[13px] text-a1-muted">/ kk</span>
+          </div>
+          <dl class="mt-5 space-y-3 text-[14px] text-a1-body">
+            <div>
+              <dt class="a1-label">AI-käyttö</dt>
+              <dd class="mt-1">{t.ops}</dd>
+            </div>
+            <div>
+              <dt class="a1-label">Täysipalvelulisä</dt>
+              <dd class="mt-1">{t.full}</dd>
+            </div>
+          </dl>
+          <a
+            href="#"
+            data-stripe-price={t.id}
+            class:list={['mt-7', t.highlight ? 'a1-btn-primary' : 'a1-btn-ghost']}
+          >
+            Tilaa {t.name}
+          </a>
+        </article>
+      ))}
+    </div>
+
+    <div class="a1-card mt-4 md:p-8">
+      <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+        <div>
+          <span class="a1-label">Yritysasiakkaille</span>
+          <h3 class="a1-h3 mt-2">Yritys</h3>
+          <p class="a1-prose mt-2 text-[15px] max-w-2xl">
+            Suuremmille kirjanpitotoimistoille ja yrityksille, joiden tarpeet eivät mahdu
+            vakiotasoihin. Volyymihinnoittelu, integraatiot ja tukitaso räätälöidään
+            yhdessä tarpeen mukaan.
+          </p>
+        </div>
+        <div class="flex items-baseline gap-2 md:pt-2">
+          <span class="font-sans text-[15px] font-semibold text-a1-ink">Sovitaan erikseen</span>
+        </div>
+      </div>
+      <a href="mailto:yritys@a1kirjaus.com?subject=A1%20Kirjaus%20yritystarjous" class="a1-btn-ghost mt-6">Ota yhteyttä</a>
+    </div>
+
+    <p class="mt-6 text-[13px] text-a1-muted2 max-w-3xl">
+      Tilausten käsittely viimeistellään ennen kaupallista käynnistystä. Lopulliset
+      tuotetunnisteet ja maksunvälittäjä lisätään silloin. Kaikki hinnat on ilmoitettu ilman
+      ALV:tä. Suomalaisten Y-tunnuksellisten yritysten ostot käsitellään tarvittaessa
+      käännetyllä verovelvollisuudella.
+    </p>
+  </section>
+
+  <section class="a1-container pb-10" aria-label="Täysipalvelu">
+    <div class="a1-card md:p-8">
+      <span class="a1-label">Täysipalvelu</span>
+      <h2 class="a1-h3 mt-2">Kirjanpitäjä tarkistaa ja toimittaa ilmoitukset</h2>
+      <p class="a1-prose mt-3 max-w-3xl">
+        Lisää täysipalvelu mihin tahansa maksulliseen tilaukseen. Lisensoitu kirjanpitäjä
+        tarkistaa AI-ehdotukset ja toimittaa ALV-ilmoitukset Verohallinnolle sekä
+        vuositilinpäätöksen PRH:lle.
+      </p>
+    </div>
+  </section>
+
+  <section class="a1-container pb-24" aria-label="Usein kysytyt">
+    <h2 class="a1-h2">Usein kysytyt</h2>
+    <div class="mt-6 grid gap-3">
+      {faqs.map((f) => (
+        <details class="a1-card group">
+          <summary class="cursor-pointer list-none flex items-start justify-between gap-4">
+            <span class="font-sans text-[15px] font-semibold text-a1-ink">{f.q}</span>
+            <span aria-hidden="true" class="text-a1-muted2 transition-transform group-open:rotate-45 text-xl leading-none">+</span>
+          </summary>
+          <p class="a1-prose mt-4 text-[15px]">{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</Base>

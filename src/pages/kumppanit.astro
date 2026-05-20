@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+
+const points = [
+  {
+    title: 'AI tekee pohjatyön',
+    body: 'Tekoäly luokittelee tositteet ja pankkirivit. Sinä keskityt tarkistukseen, neuvontaan ja asiakassuhteeseen.'
+  },
+  {
+    title: 'Käsittele enemmän asiakkaita',
+    body: 'Vähennä rutiinityötä ja ota vastaan uusia asiakkaita ilman, että jokainen tosite täytyy aloittaa tyhjästä.'
+  },
+  {
+    title: 'Helppo aloittaa',
+    body: 'Ei investointeja, ei pitkää sitoutumista. Suosittele asiakkaillesi tai käytä omassa toimistossasi.'
+  }
+];
+---
+<Base title="Kirjanpitäjille — A1 Kirjaus" description="A1 Kirjaus kirjanpitäjille: ota vastaan enemmän asiakkaita ilman lisää tunteja. Tekoäly tekee pohjatyön, sinä teet tarkistuksen.">
+  <section class="a1-container pt-16 pb-10">
+    <p class="a1-label mb-4">Kirjanpitäjille</p>
+    <h1 class="a1-h1 max-w-3xl">Ota vastaan enemmän asiakkaita — ilman lisää tunteja.</h1>
+    <p class="a1-prose mt-6 max-w-2xl">
+      A1 Kirjaus auttaa kirjanpitäjiä käsittelemään enemmän asiakkuuksia ilman, että jokainen
+      tosite täytyy aloittaa tyhjästä. AI tekee alustavan luokittelun. Sinä teet
+      tarkistuksen ja allekirjoituksen.
+    </p>
+  </section>
+
+  <section class="a1-container pb-16" aria-label="Hyödyt">
+    <div class="grid gap-4 md:grid-cols-3">
+      {points.map((p) => (
+        <article class="a1-card">
+          <h3 class="a1-h3">{p.title}</h3>
+          <p class="a1-prose mt-3 text-[15px]">{p.body}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="a1-container pb-24" aria-label="Yhteistyö">
+    <div class="a1-card md:p-10 max-w-3xl mx-auto text-center">
+      <span class="a1-label">Yhteistyö kirjanpitäjien kanssa</span>
+      <h2 class="a1-h2 mt-3">Kiinnostaako yhteistyö?</h2>
+      <p class="a1-prose mt-5">
+        Otamme yhteistyöhön vain rajallisen määrän kirjanpitäjiä ja kirjanpitotoimistoja.
+        Kerromme mielellämme lisää ohjelman toiminnasta, käyttöönotosta ja
+        kumppaniohjelmamme rakenteesta. Yhteistyöehdot vahvistetaan kirjallisessa
+        kumppanisopimuksessa.
+      </p>
+      <a href="mailto:partners@a1kirjaus.com?subject=A1%20Kirjaus%20kumppaniohjelma" class="a1-btn-primary mt-8">
+        Ota yhteyttä
+      </a>
+      <p class="mt-4 text-[13px] text-a1-muted2">partners@a1kirjaus.com</p>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,85 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'A1 Kirjaus — Kirjanpito, joka ajattelee',
+  description = 'A1 Kirjaus on tekoälyavusteinen kirjanpito-ohjelma suomalaisille pienyrityksille ja kirjanpitäjille. Tositteet ja pankkirivit luokittuvat automaattisesti — sinä tai kirjanpitäjä hyväksyy.'
+} = Astro.props;
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const navItems = [
+  { href: '/lataa', label: 'Lataa' },
+  { href: '/hinnat', label: 'Hinnat' },
+  { href: '/kumppanit', label: 'Kumppanit' },
+  { href: '/asiakas', label: 'Kirjaudu' }
+];
+const isActive = (href: string) =>
+  href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
+---
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f5f4f1" />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap"
+    />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c1e22'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Montserrat,sans-serif' font-weight='700' font-size='16' fill='%23ffffff'%3EA1%3C/text%3E%3C/svg%3E" />
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <header class="border-b border-a1-line bg-a1-bg/85 backdrop-blur-sm sticky top-0 z-20">
+      <div class="a1-container flex items-center justify-between h-16">
+        <a href="/" class="flex items-baseline gap-1.5" aria-label="A1 Kirjaus etusivu">
+          <span class="font-sans text-[18px] font-bold tracking-tight text-a1-ink">A1</span>
+          <span class="font-sans text-[18px] font-semibold tracking-tight text-a1-green">Kirjaus</span>
+        </a>
+        <nav aria-label="Päänavigaatio" class="flex items-center gap-0.5">
+          {navItems.map((item) => (
+            <a
+              href={item.href}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+              class:list={[
+                'px-3 py-2 text-[13px] font-medium rounded-md transition-colors',
+                isActive(item.href)
+                  ? 'text-a1-ink bg-white border border-a1-line shadow-sm'
+                  : 'text-a1-muted hover:text-a1-ink hover:bg-white/60'
+              ]}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="border-t border-a1-line mt-24 bg-a1-bg">
+      <div class="a1-container py-10 flex flex-col md:flex-row gap-6 md:items-center md:justify-between">
+        <div class="flex items-baseline gap-1.5">
+          <span class="font-sans text-[15px] font-bold text-a1-ink">A1</span>
+          <span class="font-sans text-[15px] font-semibold text-a1-green">Kirjaus</span>
+          <span class="ml-3 text-[12px] text-a1-muted2">© {new Date().getFullYear()}</span>
+        </div>
+        <nav aria-label="Alanavigaatio" class="flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-a1-muted">
+          <a href="/tietosuoja" class="hover:text-a1-ink">Tietosuoja</a>
+          <a href="/kayttoehdot" class="hover:text-a1-ink">Käyttöehdot</a>
+          <a href="mailto:info@a1kirjaus.com" class="hover:text-a1-ink">info@a1kirjaus.com</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

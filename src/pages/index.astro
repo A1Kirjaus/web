@@ -1,0 +1,114 @@
+---
+import Base from '../layouts/Base.astro';
+
+const features = [
+  {
+    title: 'Automaattinen tiliöinti',
+    body: 'Vedä tosite kirjauslomakkeelle. AI tunnistaa toimittajan, päivän ja summan sekä ehdottaa kirjanpitotiliä. Hyväksyt yhdellä napilla.'
+  },
+  {
+    title: 'Pankkitiliotteen luokittelu',
+    body: 'Lataa CSV-tiliote. AI ehdottaa jokaiselle riville kirjanpitotilin. Käy lista läpi tai hyväksy kerralla.'
+  },
+  {
+    title: 'Suomalainen kirjanpito kokonaisuudessaan',
+    body: 'Kirjaukset, ALV-ilmoitukset, laskutus, raportit ja arkisto. Toimii paikallisesti omalla koneellasi.'
+  }
+];
+
+const steps = [
+  { n: '01', title: 'Lataa A1 Kirjaus', body: 'macOS tai Windows. Asennus muutamassa minuutissa.' },
+  { n: '02', title: 'Avaa tai luo kirjanpito', body: 'Voit jatkaa olemassa olevaa Kitsas-tiedostoa tai aloittaa uudella.' },
+  { n: '03', title: 'AI ehdottaa, sinä hyväksyt', body: 'Tekoäly ei kirjaa mitään ilman vahvistustasi. Tositepohja näkyy aina vieressä.' }
+];
+
+const included = [
+  'Kirjaukset (tositteet, vienti, AI-ehdotus)',
+  'Selaus ja haku',
+  'Laskutus',
+  'ALV-ilmoitukset',
+  'Tilinpäätös ja raportit',
+  'Arkisto',
+  'AI-avustari sivupaneelissa',
+  'TILI-autotäydennys ja näppäimistöajo'
+];
+---
+<Base title="A1 Kirjaus — Kirjanpito, joka ajattelee">
+  <section class="a1-container pt-16 pb-20 md:pt-24 md:pb-28">
+    <p class="a1-label mb-5">Tekoälyavusteinen kirjanpito · Suomi</p>
+    <h1 class="a1-h1 max-w-3xl">Kirjanpito, joka ajattelee.</h1>
+    <p class="a1-prose mt-6 max-w-2xl">
+      Tekoäly luokittelee tositteet ja pankkirivit. Sinä tai kirjanpitäjä hyväksyy.
+      Kirjanpito-ohjelma pyörii omalla koneellasi — tiedot pysyvät sinun hallussasi.
+    </p>
+    <div class="mt-10 flex flex-wrap items-center gap-3">
+      <a href="/lataa" class="a1-btn-primary">Lataa ilmaiseksi</a>
+      <a href="/hinnat" class="a1-btn-ghost">Katso hinnat</a>
+    </div>
+    <p class="mt-6 text-[13px] text-a1-muted2 max-w-xl">
+      Kirjanpidon ydintoiminnot toimivat ilman tilausta. Tekoälyavustajan käyttöön tarvitset
+      maksullisen tilauksen.
+    </p>
+  </section>
+
+  <section class="a1-container pb-20" aria-label="Pääominaisuudet">
+    <div class="grid gap-4 md:grid-cols-3">
+      {features.map((f) => (
+        <article class="a1-card">
+          <h3 class="a1-h3">{f.title}</h3>
+          <p class="a1-prose mt-3 text-[15px]">{f.body}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section id="miten-se-toimii" class="a1-container pb-20" aria-label="Miten se toimii">
+    <h2 class="a1-h2">Miten se toimii</h2>
+    <ol class="mt-8 grid gap-4 md:grid-cols-3">
+      {steps.map((s) => (
+        <li class="a1-card">
+          <span class="a1-label">Vaihe {s.n}</span>
+          <h3 class="a1-h3 mt-2">{s.title}</h3>
+          <p class="a1-prose mt-2 text-[15px]">{s.body}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="a1-container pb-20" aria-label="Mitä on mukana">
+    <div class="grid gap-10 md:grid-cols-[1fr_1fr] md:items-start">
+      <div>
+        <h2 class="a1-h2">Kaikki mitä pieni yritys tarvitsee</h2>
+        <p class="a1-prose mt-5">
+          A1 Kirjaus pohjautuu avoimen lähdekoodin Kitsas-kirjanpito-ohjelmaan ja laajentaa sen
+          Claude-tekoälyllä. Suomalainen kirjanpitologiikka, tilikartta ja ALV-säännöt ovat
+          ennallaan — käyttökokemus on uudistettu.
+        </p>
+      </div>
+      <ul class="grid gap-2 sm:grid-cols-2">
+        {included.map((item) => (
+          <li class="flex items-start gap-3 text-[14px] text-a1-body">
+            <span aria-hidden="true" class="mt-1 inline-block h-1.5 w-1.5 rounded-full bg-a1-green flex-shrink-0"></span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="a1-container pb-24" aria-label="Yksityisyys">
+    <div class="a1-card md:p-10">
+      <span class="a1-label">Yksityisyys</span>
+      <h2 class="a1-h2 mt-2 max-w-2xl">Tietosi pysyvät omalla koneellasi.</h2>
+      <p class="a1-prose mt-5 max-w-2xl">
+        Kirjanpito tallennetaan paikallisesti SQLite-tiedostoon. Tositteita tai liiketapahtumia
+        ei lähetetä mihinkään ilman lupaasi. Kun käytät tekoälyavustajaa, vain kyseiseen
+        kysymykseen tarvittava tieto lähetetään Anthropicin Claude-mallille analyysia varten.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="/lataa" class="a1-btn-primary">Lataa A1 Kirjaus</a>
+        <a href="/hinnat" class="a1-btn-ghost">Katso hinnat</a>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,52 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Montserrat', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background-color: #f5f4f1;
+    color: #1a1a1a;
+  }
+  ::selection {
+    background-color: rgba(45, 106, 79, 0.18);
+    color: #1a1a1a;
+  }
+}
+
+@layer components {
+  .a1-container {
+    @apply mx-auto w-full max-w-page px-6 md:px-10;
+  }
+  .a1-btn-primary {
+    @apply inline-flex items-center justify-center rounded-md bg-a1-green px-5 py-3 text-sm font-semibold tracking-wide text-white transition hover:bg-[#245840] focus:outline-none focus:ring-4 focus:ring-a1-green/25;
+  }
+  .a1-btn-ghost {
+    @apply inline-flex items-center justify-center rounded-md border border-a1-line bg-white px-5 py-3 text-sm font-semibold tracking-wide text-a1-ink transition hover:border-a1-muted2 focus:outline-none focus:ring-4 focus:ring-a1-green/15;
+  }
+  .a1-card {
+    @apply rounded-a1 border border-a1-line bg-a1-card p-6 md:p-7;
+  }
+  .a1-label {
+    @apply text-[11px] font-medium uppercase tracking-label text-a1-muted2;
+  }
+  .a1-h1 {
+    @apply font-sans text-3xl md:text-5xl font-semibold tracking-tight text-a1-ink;
+  }
+  .a1-h2 {
+    @apply font-sans text-2xl md:text-3xl font-semibold tracking-tight text-a1-ink;
+  }
+  .a1-h3 {
+    @apply font-sans text-lg font-semibold text-a1-ink;
+  }
+  .a1-prose {
+    @apply font-serif text-base leading-relaxed text-a1-body;
+  }
+  .a1-muted-text {
+    @apply text-a1-muted;
+  }
+}

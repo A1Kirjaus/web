@@ -1,0 +1,20 @@
+node_modules
+dist
+.astro
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+
+# Internal planning docs — keep out of the web repo so engineering details
+# (pricing strategy, funding plans, server specs, TODO lists) don't sit next
+# to public marketing copy. They live in this directory on disk for our own
+# use; this repo only ships the deployable Astro site.
+FUNDING.md
+HANDOVER.md
+KITSAS_PURGE.md
+MOBILE_SPEC.md
+PLAN.md
+SERVER_SPEC.md
+TODO.md

@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base lang="en" title="Privacy — A1 Kirjaus" description="A1 Kirjaus privacy policy.">
+  <section class="a1-container pt-16 pb-24 max-w-prose">
+    <p class="a1-label mb-4">Privacy</p>
+    <h1 class="a1-h1">Privacy policy</h1>
+
+    <p class="a1-prose mt-6">
+      This page contains a draft of the privacy policy. The final version, compliant with
+      the GDPR and Finnish data-protection law, will be published before commercial launch.
+    </p>
+
+    <h2 class="a1-h3 mt-10">How the program works</h2>
+    <p class="a1-prose mt-3">
+      A1 Kirjaus is a desktop application. Your bookkeeping data is stored locally on your
+      own computer in a SQLite database file. A1 Kirjaus does not send vouchers, entries
+      or any other bookkeeping data outside your machine without permission.
+    </p>
+
+    <h2 class="a1-h3 mt-8">AI features</h2>
+    <p class="a1-prose mt-3">
+      When you use the A1 Kirjaus AI assistant, the information required for that specific
+      request, such as the text content of a voucher or the description of a bank-statement
+      line, is sent to Anthropic's Claude model for analysis. The response is returned to
+      the application and the AI suggestion is shown to you. You can accept or reject the
+      suggestion.
+    </p>
+
+    <h2 class="a1-h3 mt-8">Subscription and payment data</h2>
+    <p class="a1-prose mt-3">
+      When you take out a paid subscription, the payment provider handles your payment
+      details. A1 Kirjaus stores the subscription status, the email address, the selected
+      tier and the billing transactions for activation and billing purposes.
+    </p>
+
+    <h2 class="a1-h3 mt-8">Contact</h2>
+    <p class="a1-prose mt-3">
+      Privacy questions: <a href="mailto:tietosuoja@a1kirjaus.com" class="text-a1-green underline-offset-4 hover:underline">tietosuoja@a1kirjaus.com</a>.
+    </p>
+  </section>
+</Base>

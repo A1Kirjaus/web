@@ -4,31 +4,103 @@ import '../styles/global.css';
 interface Props {
   title?: string;
   description?: string;
+  lang?: 'fi' | 'en';
 }
 
-const {
-  title = 'A1 Kirjaus — Kirjanpito, joka ajattelee',
-  description = 'A1 Kirjaus on tekoälyavusteinen kirjanpito-ohjelma suomalaisille pienyrityksille ja kirjanpitäjille. Tositteet ja pankkirivit luokittuvat automaattisesti — sinä tai kirjanpitäjä hyväksyy.'
-} = Astro.props;
+const { title, description, lang = 'fi' } = Astro.props;
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const navItems = [
-  { href: '/lataa', label: 'Lataa' },
-  { href: '/hinnat', label: 'Hinnat' },
-  { href: '/kumppanit', label: 'Kumppanit' },
-  { href: '/asiakas', label: 'Kirjaudu' }
-];
+
+// Path mapping: Finnish slug → English slug (and vice versa).
+// English slugs are used so /en/ URLs read naturally in English.
+const fiToEn: Record<string, string> = {
+  '/': '/en/',
+  '/hinnat': '/en/pricing',
+  '/lataa': '/en/download',
+  '/kumppanit': '/en/partners',
+  '/asiakas': '/en/account',
+  '/kayttoehdot': '/en/terms',
+  '/tietosuoja': '/en/privacy'
+};
+
+// Build the reverse map automatically, normalising trailing slashes.
+const enToFi: Record<string, string> = Object.fromEntries(
+  Object.entries(fiToEn).map(([fi, en]) => [en.replace(/\/$/, '') || '/', fi])
+);
+
+// Compute alternate-language URL for the current page.
+const alternateUrl =
+  lang === 'fi' ? (fiToEn[path] || '/en/') : (enToFi[path] || '/');
+
+// Canonical FI and EN URLs for hreflang tags.
+const fiUrl = lang === 'fi' ? path : (enToFi[path] || '/');
+const enUrl = lang === 'en' ? path : (fiToEn[path] || '/en/');
+
+// Localised nav, footer and meta strings.
+const i18n = {
+  fi: {
+    homeAria: 'A1 Kirjaus etusivu',
+    homeHref: '/',
+    nav: [
+      { href: '/lataa', label: 'Lataa' },
+      { href: '/hinnat', label: 'Hinnat' },
+      { href: '/kumppanit', label: 'Kumppanit' },
+      { href: '/asiakas', label: 'Kirjaudu' }
+    ],
+    navLabel: 'Päänavigaatio',
+    footerLabel: 'Alanavigaatio',
+    privacy: { href: '/tietosuoja', label: 'Tietosuoja' },
+    terms: { href: '/kayttoehdot', label: 'Käyttöehdot' },
+    switchAria: 'Switch to English',
+    switchFlag: '🇬🇧',
+    defaultTitle: 'A1 Kirjaus — Kirjanpito, joka ajattelee',
+    defaultDescription:
+      'A1 Kirjaus on tekoälyavusteinen kirjanpito-ohjelma suomalaisille pienyrityksille ja kirjanpitäjille. Tositteet ja pankkirivit luokittuvat automaattisesti — sinä tai kirjanpitäjä hyväksyy.'
+  },
+  en: {
+    homeAria: 'A1 Kirjaus home',
+    homeHref: '/en/',
+    nav: [
+      { href: '/en/download', label: 'Download' },
+      { href: '/en/pricing', label: 'Pricing' },
+      { href: '/en/partners', label: 'For accountants' },
+      { href: '/en/account', label: 'Sign in' }
+    ],
+    navLabel: 'Main navigation',
+    footerLabel: 'Footer navigation',
+    privacy: { href: '/en/privacy', label: 'Privacy' },
+    terms: { href: '/en/terms', label: 'Terms' },
+    switchAria: 'Vaihda suomeksi',
+    switchFlag: '🇫🇮',
+    defaultTitle: 'A1 Kirjaus — Accounting that thinks',
+    defaultDescription:
+      'A1 Kirjaus is an AI-assisted bookkeeping program for Finnish small businesses and accountants. Vouchers and bank-statement lines are categorised automatically; you or your accountant approve every entry.'
+  }
+} as const;
+
+const t = i18n[lang];
+const finalTitle = title || t.defaultTitle;
+const finalDescription = description || t.defaultDescription;
+
 const isActive = (href: string) =>
-  href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
+  href === '/' || href === '/en/'
+    ? path === href.replace(/\/$/, '') || path === '/'
+    : path === href || path.startsWith(href + '/');
 ---
 <!doctype html>
-<html lang="fi">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description} />
+    <meta name="description" content={finalDescription} />
     <meta name="theme-color" content="#f5f4f1" />
-    <title>{title}</title>
+    <title>{finalTitle}</title>
+
+    {/* hreflang tags so Google serves the right language to the right user. */}
+    <link rel="alternate" hreflang="fi" href={`https://a1kirjaus.com${fiUrl}`} />
+    <link rel="alternate" hreflang="en" href={`https://a1kirjaus.com${enUrl}`} />
+    <link rel="alternate" hreflang="x-default" href={`https://a1kirjaus.com${fiUrl}`} />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -40,28 +112,46 @@ const isActive = (href: string) =>
   <body class="min-h-screen flex flex-col">
     <header class="border-b border-a1-line bg-a1-bg/85 backdrop-blur-sm sticky top-0 z-20">
       <div class="a1-container flex items-center justify-between h-16">
-        <a href="/" class="flex items-baseline gap-1.5" aria-label="A1 Kirjaus etusivu">
+        <a href={t.homeHref} class="flex items-baseline gap-1.5" aria-label={t.homeAria}>
           <span class="font-sans text-[18px] font-bold tracking-tight text-a1-ink">A1</span>
           <span class="font-sans text-[18px] font-semibold tracking-tight text-a1-green">Kirjaus</span>
         </a>
-        <nav aria-label="Päänavigaatio" class="flex items-center gap-0.5">
-          {navItems.map((item) => (
-            <a
-              href={item.href}
-              aria-current={isActive(item.href) ? 'page' : undefined}
-              class:list={[
-                'px-3 py-2 text-[13px] font-medium rounded-md transition-colors',
-                isActive(item.href)
-                  ? 'text-a1-ink bg-white border border-a1-line shadow-sm'
-                  : 'text-a1-muted hover:text-a1-ink hover:bg-white/60'
-              ]}
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
+        <div class="flex items-center gap-1">
+          <nav aria-label={t.navLabel} class="flex items-center gap-0.5">
+            {t.nav.map((item) => (
+              <a
+                href={item.href}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+                class:list={[
+                  'px-3 py-2 text-[13px] font-medium rounded-md transition-colors',
+                  isActive(item.href)
+                    ? 'text-a1-ink bg-white border border-a1-line shadow-sm'
+                    : 'text-a1-muted hover:text-a1-ink hover:bg-white/60'
+                ]}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+          <a
+            href={alternateUrl}
+            aria-label={t.switchAria}
+            title={t.switchAria}
+            class="ml-1 px-2 py-1 text-[18px] leading-none rounded-md hover:bg-white/60 transition-colors"
+          >
+            {t.switchFlag}
+          </a>
+        </div>
       </div>
     </header>
+
+    {lang === 'en' && (
+      <div class="border-b border-a1-line bg-amber-50 text-amber-900 text-[13px]">
+        <div class="a1-container py-2.5">
+          A1 Kirjaus is designed for the Finnish bookkeeping market. Chart of accounts, VAT rules and tax reporting all follow Finnish standards.
+        </div>
+      </div>
+    )}
 
     <main class="flex-1">
       <slot />
@@ -74,9 +164,9 @@ const isActive = (href: string) =>
           <span class="font-sans text-[15px] font-semibold text-a1-green">Kirjaus</span>
           <span class="ml-3 text-[12px] text-a1-muted2">© {new Date().getFullYear()}</span>
         </div>
-        <nav aria-label="Alanavigaatio" class="flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-a1-muted">
-          <a href="/tietosuoja" class="hover:text-a1-ink">Tietosuoja</a>
-          <a href="/kayttoehdot" class="hover:text-a1-ink">Käyttöehdot</a>
+        <nav aria-label={t.footerLabel} class="flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-a1-muted">
+          <a href={t.privacy.href} class="hover:text-a1-ink">{t.privacy.label}</a>
+          <a href={t.terms.href} class="hover:text-a1-ink">{t.terms.label}</a>
           <a href="mailto:info@a1kirjaus.com" class="hover:text-a1-ink">info@a1kirjaus.com</a>
         </nav>
       </div>

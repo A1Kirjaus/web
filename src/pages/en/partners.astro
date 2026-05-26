@@ -1,0 +1,57 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const points = [
+  {
+    title: 'AI does the groundwork',
+    body: 'The AI categorises vouchers and bank-statement lines. You focus on review, advice and the client relationship.'
+  },
+  {
+    title: 'Handle more clients',
+    body: 'Cut routine work and take on new clients without starting every voucher from scratch.'
+  },
+  {
+    title: 'Easy to start',
+    body: 'No investment, no long lock-in. Recommend it to your clients or use it inside your own office.'
+  }
+];
+---
+<Base lang="en" title="For accountants — A1 Kirjaus" description="A1 Kirjaus for accountants: take on more clients without more hours. The AI does the groundwork; you handle the review.">
+  <section class="a1-container pt-16 pb-10">
+    <p class="a1-label mb-4">For accountants</p>
+    <h1 class="a1-h1 max-w-3xl">Take on more clients, without more hours.</h1>
+    <p class="a1-prose mt-6 max-w-2xl">
+      A1 Kirjaus helps Finnish accountants handle more client relationships without
+      starting every voucher from scratch. The AI does the initial classification.
+      You handle review and approval.
+    </p>
+  </section>
+
+  <section class="a1-container pb-16" aria-label="Benefits">
+    <div class="grid gap-4 md:grid-cols-3">
+      {points.map((p) => (
+        <article class="a1-card">
+          <h3 class="a1-h3">{p.title}</h3>
+          <p class="a1-prose mt-3 text-[15px]">{p.body}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="a1-container pb-24" aria-label="Partnership">
+    <div class="a1-card md:p-10 max-w-3xl mx-auto text-center">
+      <span class="a1-label">Working with accountants</span>
+      <h2 class="a1-h2 mt-3">Interested in partnership?</h2>
+      <p class="a1-prose mt-5">
+        We take on only a limited number of accountants and accounting firms as partners.
+        We are happy to explain how the program works, how onboarding is done, and how the
+        partner programme is structured. Partnership terms are confirmed in a written
+        partner agreement.
+      </p>
+      <a href="mailto:partners@a1kirjaus.com?subject=A1%20Kirjaus%20partner%20programme" class="a1-btn-primary mt-8">
+        Get in touch
+      </a>
+      <p class="mt-4 text-[13px] text-a1-muted2">partners@a1kirjaus.com</p>
+    </div>
+  </section>
+</Base>

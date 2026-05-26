@@ -1,0 +1,115 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const features = [
+  {
+    title: 'Automatic categorisation',
+    body: 'Drop a voucher onto the entry form. The AI recognises the supplier, date and amount, and suggests an account. You approve with one click.'
+  },
+  {
+    title: 'Bank-statement classification',
+    body: 'Upload a CSV statement. The AI suggests an account for every line. Review one by one or approve in a batch.'
+  },
+  {
+    title: 'A complete Finnish bookkeeping suite',
+    body: 'Journal entries, VAT reports, invoicing, reports and archive. Runs locally on your own machine.'
+  }
+];
+
+const steps = [
+  { n: '01', title: 'Download A1 Kirjaus', body: 'macOS or Windows. Installs in minutes.' },
+  { n: '02', title: 'Open or create a book', body: 'Continue with an existing Kitsas file or start a fresh book.' },
+  { n: '03', title: 'AI suggests, you approve', body: 'The AI never books anything without your confirmation. The original voucher stays visible alongside.' }
+];
+
+const included = [
+  'Journal entries (vouchers, postings, AI suggestion)',
+  'Browse and search',
+  'Invoicing',
+  'VAT reports',
+  'Year-end statements and reports',
+  'Archive',
+  'AI assistant in side panel',
+  'Account autocomplete and keyboard navigation'
+];
+---
+<Base lang="en" title="A1 Kirjaus — Accounting that thinks">
+  <section class="a1-container pt-16 pb-20 md:pt-24 md:pb-28">
+    <p class="a1-label mb-5">AI-assisted bookkeeping · Finland</p>
+    <h1 class="a1-h1 max-w-3xl">Accounting that thinks.</h1>
+    <p class="a1-prose mt-6 max-w-2xl">
+      The AI categorises vouchers and bank-statement lines. You or your accountant approve.
+      The program runs on your own machine, and your data stays in your hands.
+    </p>
+    <div class="mt-10 flex flex-wrap items-center gap-3">
+      <a href="/en/download" class="a1-btn-primary">Download free</a>
+      <a href="/en/pricing" class="a1-btn-ghost">See pricing</a>
+    </div>
+    <p class="mt-6 text-[13px] text-a1-muted2 max-w-xl">
+      The core bookkeeping features work without a subscription. The AI assistant requires
+      a paid subscription.
+    </p>
+  </section>
+
+  <section class="a1-container pb-20" aria-label="Key features">
+    <div class="grid gap-4 md:grid-cols-3">
+      {features.map((f) => (
+        <article class="a1-card">
+          <h3 class="a1-h3">{f.title}</h3>
+          <p class="a1-prose mt-3 text-[15px]">{f.body}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section id="how-it-works" class="a1-container pb-20" aria-label="How it works">
+    <h2 class="a1-h2">How it works</h2>
+    <ol class="mt-8 grid gap-4 md:grid-cols-3">
+      {steps.map((s) => (
+        <li class="a1-card">
+          <span class="a1-label">Step {s.n}</span>
+          <h3 class="a1-h3 mt-2">{s.title}</h3>
+          <p class="a1-prose mt-2 text-[15px]">{s.body}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="a1-container pb-20" aria-label="What is included">
+    <div class="grid gap-10 md:grid-cols-[1fr_1fr] md:items-start">
+      <div>
+        <h2 class="a1-h2">Everything a small business needs</h2>
+        <p class="a1-prose mt-5">
+          A1 Kirjaus is built on the open-source Kitsas accounting engine and extends it with
+          Claude AI. The Finnish bookkeeping logic, chart of accounts and VAT rules remain
+          intact; the user experience has been rebuilt.
+        </p>
+      </div>
+      <ul class="grid gap-2 sm:grid-cols-2">
+        {included.map((item) => (
+          <li class="flex items-start gap-3 text-[14px] text-a1-body">
+            <span aria-hidden="true" class="mt-1 inline-block h-1.5 w-1.5 rounded-full bg-a1-green flex-shrink-0"></span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="a1-container pb-24" aria-label="Privacy">
+    <div class="a1-card md:p-10">
+      <span class="a1-label">Privacy</span>
+      <h2 class="a1-h2 mt-2 max-w-2xl">Your data stays on your own machine.</h2>
+      <p class="a1-prose mt-5 max-w-2xl">
+        Your bookkeeping is stored locally in a SQLite file. Vouchers and transactions are
+        never sent anywhere without your permission. When you use the AI assistant, only the
+        information needed for that specific question is sent to Anthropic's Claude model
+        for analysis.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="/en/download" class="a1-btn-primary">Download A1 Kirjaus</a>
+        <a href="/en/pricing" class="a1-btn-ghost">See pricing</a>
+      </div>
+    </div>
+  </section>
+</Base>

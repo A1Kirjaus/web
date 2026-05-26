@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const platforms = [
+  { name: 'macOS', detail: 'Apple Silicon · Intel · macOS 13+', status: 'Available to invited testers' },
+  { name: 'Windows', detail: 'Windows 10/11 · 64-bit', status: 'Coming soon' },
+  { name: 'Linux', detail: 'Ubuntu 22.04+, AppImage', status: 'Coming soon' }
+];
+---
+<Base lang="en" title="Download A1 Kirjaus" description="Download A1 Kirjaus for macOS, Windows or Linux. The core bookkeeping features are free.">
+  <section class="a1-container pt-16 pb-10">
+    <p class="a1-label mb-4">Download</p>
+    <h1 class="a1-h1">Download A1 Kirjaus to your own machine.</h1>
+    <p class="a1-prose mt-6 max-w-2xl">
+      A1 Kirjaus is a desktop application. Your books are stored locally on your own
+      computer. The core bookkeeping features work without a subscription. The AI assistant
+      requires a paid subscription and an activation code, which is sent to your email
+      with the subscription.
+    </p>
+  </section>
+
+  <section class="a1-container pb-16" aria-label="Installers">
+    <div class="grid gap-4 md:grid-cols-3">
+      {platforms.map((p) => (
+        <article class="a1-card flex flex-col">
+          <h2 class="a1-h3">{p.name}</h2>
+          <p class="mt-2 text-[13px] text-a1-muted">{p.detail}</p>
+          <p class="a1-prose mt-5 text-[14px] flex-1">{p.status}</p>
+          <button type="button" class="a1-btn-ghost mt-6 opacity-60 cursor-not-allowed" disabled aria-disabled="true">
+            Download link coming
+          </button>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="a1-container pb-24" aria-label="For testers">
+    <div class="a1-card md:p-10">
+      <span class="a1-label">Closed testing</span>
+      <h2 class="a1-h3 mt-2">Want to join the testers?</h2>
+      <p class="a1-prose mt-3 max-w-2xl">
+        Before commercial launch, A1 Kirjaus is available to a limited group of testers.
+        Send a message and you will receive the installer and instructions.
+      </p>
+      <a href="mailto:info@a1kirjaus.com?subject=A1%20Kirjaus%20tester" class="a1-btn-primary mt-6">
+        Request the test build
+      </a>
+    </div>
+  </section>
+</Base>

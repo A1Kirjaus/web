@@ -5,9 +5,11 @@ interface Props {
   title?: string;
   description?: string;
   lang?: 'fi' | 'en';
+  /** Pages reached only after an action (the thank-you page) stay out of search. */
+  noindex?: boolean;
 }
 
-const { title, description, lang = 'fi' } = Astro.props;
+const { title, description, lang = 'fi', noindex = false } = Astro.props;
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 
@@ -19,6 +21,7 @@ const fiToEn: Record<string, string> = {
   '/lataa': '/en/download',
   '/kumppanit': '/en/partners',
   '/asiakas': '/en/account',
+  '/kiitos': '/en/thanks',
   '/kayttoehdot': '/en/terms',
   '/tietosuoja': '/en/privacy'
 };
@@ -94,6 +97,7 @@ const isActive = (href: string) =>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={finalDescription} />
     <meta name="theme-color" content="#f5f4f1" />
+    {noindex && <meta name="robots" content="noindex" />}
     <title>{finalTitle}</title>
 
     {/* hreflang tags so Google serves the right language to the right user. */}

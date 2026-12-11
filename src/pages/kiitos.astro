@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Kiitos tilauksesta — A1 Kirjaus" description="Tilauksen aktivointi A1 Kirjaus -ohjelmassa." noindex>
+  <section class="a1-container pt-16 pb-24">
+    <p class="a1-label mb-4">Tilaus</p>
+    <h1 class="a1-h1">Kiitos tilauksesta.</h1>
+    <p class="a1-prose mt-6 max-w-2xl">
+      Aktivointikoodi lähetetään maksun yhteydessä antamaasi sähköpostiosoitteeseen, kun
+      maksunvälittäjä on vahvistanut maksun. Koodi on voimassa vuorokauden.
+    </p>
+
+    <div class="a1-card mt-10 md:p-8 max-w-2xl">
+      <h2 class="a1-h3">Tekoälyavustajan käyttöönotto</h2>
+      <ol class="a1-prose mt-4 list-decimal pl-5 space-y-2">
+        <li>Asenna A1 Kirjaus, jos sitä ei vielä ole koneellasi.</li>
+        <li>Avaa ohjelmassa Asetukset ja valitse AI-avustaja.</li>
+        <li>Syötä tilauksen sähköpostiosoite ja viestissä oleva aktivointikoodi ja valitse Aktivoi.</li>
+      </ol>
+      <p class="a1-prose mt-4">
+        Viestissä on myös linkki, joka avaa ohjelman ja aktivoi tilauksen suoraan.
+      </p>
+      <a href="/lataa" class="a1-btn-primary mt-6">Lataa A1 Kirjaus</a>
+    </div>
+
+    <div class="a1-card mt-4 md:p-8 max-w-2xl">
+      <h2 class="a1-h3">Viestiä ei tullut?</h2>
+      <p class="a1-prose mt-3">
+        Tarkista roskapostikansio. Uuden koodin saat ohjelman samasta näkymästä valitsemalla
+        Lähetä uusi koodi. Jos koodi ei silti tule perille, kirjoita osoitteeseen
+        <a href="mailto:info@a1kirjaus.com?subject=A1%20Kirjaus%20aktivointikoodi" class="underline">info@a1kirjaus.com</a>.
+      </p>
+    </div>
+  </section>
+</Base>

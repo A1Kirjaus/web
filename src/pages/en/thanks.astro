@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base lang="en" title="Thank you for subscribing — A1 Kirjaus" description="Activating your subscription in A1 Kirjaus." noindex>
+  <section class="a1-container pt-16 pb-24">
+    <p class="a1-label mb-4">Subscription</p>
+    <h1 class="a1-h1">Thank you for subscribing.</h1>
+    <p class="a1-prose mt-6 max-w-2xl">
+      Your activation code is sent to the email address you gave at payment, once the
+      payment provider has confirmed the payment. The code is valid for 24 hours.
+    </p>
+
+    <div class="a1-card mt-10 md:p-8 max-w-2xl">
+      <h2 class="a1-h3">Turning on the AI assistant</h2>
+      <ol class="a1-prose mt-4 list-decimal pl-5 space-y-2">
+        <li>Install A1 Kirjaus if it is not on your computer yet.</li>
+        <li>In the program, open Asetukset (Settings) and choose AI-avustaja.</li>
+        <li>Enter the subscription email address and the activation code from the message, then choose Aktivoi.</li>
+      </ol>
+      <p class="a1-prose mt-4">
+        The message also has a link that opens the program and activates the subscription directly.
+      </p>
+      <a href="/en/download" class="a1-btn-primary mt-6">Download A1 Kirjaus</a>
+    </div>
+
+    <div class="a1-card mt-4 md:p-8 max-w-2xl">
+      <h2 class="a1-h3">No message?</h2>
+      <p class="a1-prose mt-3">
+        Check your spam folder. You can get a new code from the same view in the program by
+        choosing Lähetä uusi koodi. If the code still does not arrive, write to
+        <a href="mailto:info@a1kirjaus.com?subject=A1%20Kirjaus%20activation%20code" class="underline">info@a1kirjaus.com</a>.
+      </p>
+    </div>
+  </section>
+</Base>

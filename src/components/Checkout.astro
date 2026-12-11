@@ -1,0 +1,97 @@
+---
+// Makes every button with data-checkout-tier="<tier>" on the page open the
+// payment page for that tier. The server picks the price and creates the
+// Stripe checkout; this page only forwards the browser to the address it
+// returns. PUBLIC_API_URL overrides the server address for local testing.
+interface Props {
+  locale: 'fi' | 'en';
+}
+const { locale } = Astro.props;
+const api = (import.meta.env.PUBLIC_API_URL ?? 'https://api.a1kirjaus.com').replace(/\/+$/, '');
+
+const text = {
+  fi: {
+    closed: 'Tilaaminen ei ole vielä avoinna. Se avautuu kaupallisen käynnistyksen yhteydessä.',
+    busy: 'Avataan maksusivua.',
+    tooMany: 'Liian monta yritystä. Yritä myöhemmin uudelleen.',
+    failed: 'Maksusivua ei saatu avattua. Yritä hetken kuluttua uudelleen tai kirjoita osoitteeseen info@a1kirjaus.com.'
+  },
+  en: {
+    closed: 'Subscriptions are not open yet. They open at commercial launch.',
+    busy: 'Opening the payment page.',
+    tooMany: 'Too many attempts. Please try again later.',
+    failed: 'The payment page could not be opened. Try again in a moment or write to info@a1kirjaus.com.'
+  }
+}[locale];
+---
+<p
+  id="checkout-message"
+  role="status"
+  aria-live="polite"
+  hidden
+  class="mt-5 rounded-lg border border-a1-line bg-white px-4 py-3 text-[14px] text-a1-body"
+  data-api={api}
+  data-locale={locale}
+  data-closed={text.closed}
+  data-busy={text.busy}
+  data-too-many={text.tooMany}
+  data-failed={text.failed}
+></p>
+
+<script>
+  const box = document.getElementById('checkout-message') as HTMLElement | null;
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-checkout-tier]');
+
+  const say = (message: string | undefined) => {
+    if (!box) return;
+    box.textContent = message ?? '';
+    box.hidden = !message;
+    // On a phone the tiers stack, and the message is below the last of them.
+    if (message) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+
+  // Only ever forward to a page served over https (or to this machine, in development).
+  const safe = (address: unknown): string | null => {
+    if (typeof address !== 'string') return null;
+    try {
+      const url = new URL(address);
+      const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+      return url.protocol === 'https:' || (url.protocol === 'http:' && local) ? url.href : null;
+    } catch {
+      return null;
+    }
+  };
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', async () => {
+      if (!box) return;
+      const data = box.dataset;
+      buttons.forEach((b) => (b.disabled = true));
+      say(data.busy);
+      let message = data.failed;
+      try {
+        const res = await fetch(`${data.api}/api/checkout`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tier: button.dataset.checkoutTier, locale: data.locale })
+        });
+        if (res.ok) {
+          const address = safe((await res.json()).url);
+          if (address) {
+            window.location.assign(address);
+            return;
+          }
+        } else if (res.status === 503 || res.status === 404) {
+          // Selling is closed, or the server does not sell yet.
+          message = data.closed;
+        } else if (res.status === 429) {
+          message = data.tooMany;
+        }
+      } catch {
+        // Network failure: the general message.
+      }
+      say(message);
+      buttons.forEach((b) => (b.disabled = false));
+    });
+  });
+</script>

@@ -1,14 +1,16 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Checkout from '../../components/Checkout.astro';
 
-// Stripe Price IDs — sandbox (test) mode. Swap to live IDs before public launch.
+// `tier` is the name the server sells under (POST /api/checkout); the Stripe
+// price ids live on the server only.
 // Visible prices intentionally placeholders (XX.xx €) until A1 Kirjaus Oy is
 // incorporated and final pricing is locked. Rationale: site is currently used
 // for funding discussions, not customer acquisition; committing to specific
 // numbers prematurely would constrain pricing negotiation.
 const tiers = [
   {
-    id: 'price_1TWgZJBGdA9YBOasYa09oUCp',
+    tier: 'mikro',
     name: 'Mikro',
     price: 'XX.xx €',
     ops: 'Around 10 vouchers / month',
@@ -16,7 +18,7 @@ const tiers = [
     highlight: false
   },
   {
-    id: 'price_1TWgaMBGdA9YBOas63Of0MJn',
+    tier: 'starter',
     name: 'Starter',
     price: 'XX.xx €',
     ops: 'Around 50 vouchers / month',
@@ -24,7 +26,7 @@ const tiers = [
     highlight: false
   },
   {
-    id: 'price_1TWgasBGdA9YBOaspWHPQ4gv',
+    tier: 'pro',
     name: 'Pro',
     price: 'XX.xx €',
     ops: 'Around 300 vouchers / month',
@@ -32,7 +34,7 @@ const tiers = [
     highlight: true
   },
   {
-    id: 'price_1TWgbHBGdA9YBOasgHCNr76w',
+    tier: 'toimisto',
     name: 'Office',
     price: 'XX.xx €',
     ops: '5 companies, heavy use',
@@ -120,16 +122,17 @@ const faqs = [
               <dd class="mt-1">{t.full}</dd>
             </div>
           </dl>
-          <a
-            href="#"
-            data-stripe-price={t.id}
+          <button
+            type="button"
+            data-checkout-tier={t.tier}
             class:list={['mt-7', t.highlight ? 'a1-btn-primary' : 'a1-btn-ghost']}
           >
             Subscribe to {t.name}
-          </a>
+          </button>
         </article>
       ))}
     </div>
+    <Checkout locale="en" />
 
     <div class="a1-card mt-4 md:p-8">
       <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">

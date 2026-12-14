@@ -6,6 +6,11 @@
 // Until PUBLIC_CHECKOUT_OPEN is "true" the buttons answer "not open yet"
 // themselves and never call the server: before launch the server does not
 // know this site, and a blocked call would read as a fault to the visitor.
+//
+// A customer whose subscription has ended arrives from the program with
+// "#asiakas=<token>" at the end of the address. The token goes along with the
+// checkout, and the server then buys the new subscription on the customer's
+// earlier record at the payment provider instead of making a second one.
 interface Props {
   locale: 'fi' | 'en';
 }
@@ -18,13 +23,19 @@ const text = {
     closed: 'Tilaaminen ei ole vielä avoinna. Se avautuu kaupallisen käynnistyksen yhteydessä.',
     busy: 'Avataan maksusivua.',
     tooMany: 'Liian monta yritystä. Yritä myöhemmin uudelleen.',
-    failed: 'Maksusivua ei saatu avattua. Yritä hetken kuluttua uudelleen tai kirjoita osoitteeseen info@a1kirjaus.com.'
+    failed: 'Maksusivua ei saatu avattua. Yritä hetken kuluttua uudelleen tai kirjoita osoitteeseen info@a1kirjaus.com.',
+    returning: 'Tervetuloa takaisin. Tilaus tehdään aiemmalle asiakkuudellesi: sähköpostiosoite ja laskut pysyvät samassa paikassa.',
+    linkExpired: 'Linkki on vanhentunut. Avaa tämä sivu uudelleen ohjelmasta: Asetukset, Tilaus, Tilaa uudelleen.',
+    subscribed: 'Sinulla on jo voimassa oleva tilaus. Tason voi vaihtaa ohjelmasta: Asetukset, Tilaus, Hallitse tilausta.'
   },
   en: {
     closed: 'Subscriptions are not open yet. They open at commercial launch.',
     busy: 'Opening the payment page.',
     tooMany: 'Too many attempts. Please try again later.',
-    failed: 'The payment page could not be opened. Try again in a moment or write to info@a1kirjaus.com.'
+    failed: 'The payment page could not be opened. Try again in a moment or write to info@a1kirjaus.com.',
+    returning: 'Welcome back. The subscription is made on your earlier customer record: the e-mail address and the invoices stay in one place.',
+    linkExpired: 'The link has expired. Open this page again from the program: Asetukset, Tilaus, Tilaa uudelleen.',
+    subscribed: 'You already have a subscription in force. Change the plan from the program: Asetukset, Tilaus, Hallitse tilausta.'
   }
 }[locale];
 ---
@@ -41,19 +52,37 @@ const text = {
   data-busy={text.busy}
   data-too-many={text.tooMany}
   data-failed={text.failed}
+  data-returning={text.returning}
+  data-link-expired={text.linkExpired}
+  data-subscribed={text.subscribed}
 ></p>
 
 <script>
   const box = document.getElementById('checkout-message') as HTMLElement | null;
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-checkout-tier]');
 
-  const say = (message: string | undefined) => {
+  const say = (message: string | undefined, quietly = false) => {
     if (!box) return;
     box.textContent = message ?? '';
     box.hidden = !message;
     // On a phone the tiers stack, and the message is below the last of them.
-    if (message) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (message && !quietly) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
+
+  // A returning customer's token. It is taken out of the address at once, so
+  // that it is not copied or bookmarked along with it, and kept for this tab
+  // only: it must survive a switch to the other language's pricing page.
+  const KEY = 'a1k.returning';
+  const returning = (): string | null => {
+    try { return sessionStorage.getItem(KEY); } catch { return null; }
+  };
+  const fromLink = /^#asiakas=([\w.-]{20,2000})$/.exec(window.location.hash);
+  if (fromLink) {
+    try { sessionStorage.setItem(KEY, fromLink[1]); } catch { /* private mode: this page load only */ }
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
+  const token = fromLink?.[1] ?? returning();
+  if (token && box?.dataset.open === 'true') say(box.dataset.returning, true);
 
   // Only ever forward to a page served over https (or to this machine, in development).
   const safe = (address: unknown): string | null => {
@@ -82,7 +111,11 @@ const text = {
         const res = await fetch(`${data.api}/api/checkout`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ tier: button.dataset.checkoutTier, locale: data.locale })
+          body: JSON.stringify({
+            tier: button.dataset.checkoutTier,
+            locale: data.locale,
+            ...(token ? { customer: token } : {})
+          })
         });
         if (res.ok) {
           const address = safe((await res.json()).url);
@@ -95,6 +128,12 @@ const text = {
           message = data.closed;
         } else if (res.status === 429) {
           message = data.tooMany;
+        } else if (res.status === 401 && token) {
+          // Refused, and the token is kept: buying without it would make the
+          // second customer record the link exists to prevent.
+          message = data.linkExpired;
+        } else if (res.status === 409) {
+          message = data.subscribed;
         }
       } catch {
         // Network failure: the general message.

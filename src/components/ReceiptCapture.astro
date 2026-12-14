@@ -1,0 +1,684 @@
+---
+// The phone side of receipts: photograph a receipt, the server reads it, the
+// user checks the reading, and the desktop program books it.
+//
+// The phone is a device of the subscription like a computer is: it is
+// activated once with a code sent by e-mail and then holds a refresh token in
+// this browser's storage. Everything else is asked from the server each time.
+// PUBLIC_API_URL overrides the server address for local testing. Until
+// PUBLIC_RECEIPTS_OPEN is "true" the page only says the feature is not open
+// and never calls the server.
+interface Props {
+  locale: 'fi' | 'en';
+}
+const { locale } = Astro.props;
+const api = (import.meta.env.PUBLIC_API_URL ?? 'https://api.a1kirjaus.com').replace(/\/+$/, '');
+const open = import.meta.env.PUBLIC_RECEIPTS_OPEN === 'true';
+
+const text = {
+  fi: {
+    closed: 'Kuittien kuvaaminen puhelimella ei ole vielä avoinna. Se avautuu kaupallisen käynnistyksen yhteydessä.',
+    activateTitle: 'Ota puhelin käyttöön',
+    activateLead: 'Puhelin liitetään tilaukseesi kertakäyttöisellä koodilla, joka lähetetään tilauksen sähköpostiosoitteeseen. Puhelin on yksi tilauksen laitteista.',
+    email: 'Tilauksen sähköpostiosoite',
+    sendCode: 'Lähetä koodi',
+    codeSent: 'Jos osoitteella on voimassa oleva tilaus, koodi on lähetetty. Katso sähköpostisi.',
+    code: 'Aktivointikoodi',
+    activate: 'Aktivoi puhelin',
+    deviceLimit: 'Tilauksen kaikki laitepaikat ovat käytössä. Vapauta yksi, niin puhelin otetaan käyttöön sen tilalle.',
+    release: 'Vapauta ja aktivoi',
+    lastSeen: 'käytetty viimeksi',
+    capture: 'Kuvaa kuitti',
+    pick: 'Valitse kuva',
+    quota: 'Tositteita jäljellä tässä kuussa: {left} / {limit}',
+    quotaOver: 'Kuukauden tositemäärä on ylitetty.',
+    uploading: 'Lähetetään kuvaa.',
+    reading: 'Kuittia luetaan.',
+    readSlow: 'Lukeminen kestää tavallista pidempään. Kuitti ilmestyy listaan, kun se on valmis.',
+    reviewTitle: 'Tarkista kuitti',
+    vendor: 'Myyjä',
+    date: 'Päivämäärä',
+    total: 'Loppusumma (€)',
+    account: 'Tili',
+    aiFailed: 'Kuittia ei saatu luettua automaattisesti. Täytä tiedot itse tai kuvaa kuitti uudelleen.',
+    approve: 'Hyväksy',
+    save: 'Tallenna muutokset',
+    remove: 'Poista',
+    removeConfirm: 'Poistetaanko kuitti?',
+    close: 'Sulje',
+    approved: 'Kuitti on hyväksytty. Se odottaa kirjausta tietokoneen A1 Kirjaus -ohjelmassa.',
+    saved: 'Muutokset tallennettu.',
+    removed: 'Kuitti poistettu.',
+    listTitle: 'Kuitit',
+    listEmpty: 'Ei kuitteja.',
+    stProcessing: 'luetaan',
+    stReview: 'tarkista',
+    stApproved: 'odottaa kirjausta',
+    stBooked: 'kirjattu',
+    untitled: 'Kuitti',
+    deactivate: 'Poista puhelimen aktivointi',
+    deactivateConfirm: 'Poistetaanko tämän puhelimen aktivointi? Kuitit säilyvät.',
+    errInvalidCode: 'Koodi tai sähköpostiosoite ei täsmää.',
+    errCodeUsed: 'Koodi on jo käytetty. Pyydä uusi koodi.',
+    errCodeExpired: 'Koodi on vanhentunut. Pyydä uusi koodi.',
+    errInactive: 'Tilaus ei ole voimassa. Tarkista tilaus tietokoneen ohjelmasta.',
+    errQuota: 'Kuukauden tositemäärä on täynnä. Uusia kuitteja ei voi lähettää ennen uutta jaksoa.',
+    errTooMany: 'Liian monta yritystä. Yritä myöhemmin uudelleen.',
+    errMail: 'Sähköpostin lähetys ei onnistunut. Yritä hetken kuluttua uudelleen.',
+    errEnded: 'Puhelimen aktivointi on päättynyt. Aktivoi puhelin uudelleen.',
+    errImage: 'Kuvaa ei voitu lukea. Kokeile kuvata kuitti uudelleen.',
+    errAccount: 'Tilin numerossa on neljä numeroa.',
+    errTotal: 'Loppusumma ei ole luku.',
+    errNetwork: 'Yhteys palvelimeen ei onnistunut. Tarkista verkkoyhteys ja yritä uudelleen.',
+    errGeneral: 'Toiminto ei onnistunut. Yritä hetken kuluttua uudelleen.',
+    phone: 'Puhelin'
+  },
+  en: {
+    closed: 'Photographing receipts with a phone is not open yet. It opens at commercial launch.',
+    activateTitle: 'Set up this phone',
+    activateLead: 'The phone is linked to your subscription with a one-time code sent to the subscription’s e-mail address. The phone is one of the subscription’s devices.',
+    email: 'Subscription e-mail address',
+    sendCode: 'Send code',
+    codeSent: 'If the address has an active subscription, a code has been sent. Check your e-mail.',
+    code: 'Activation code',
+    activate: 'Activate phone',
+    deviceLimit: 'All device seats of the subscription are in use. Release one and the phone takes its place.',
+    release: 'Release and activate',
+    lastSeen: 'last used',
+    capture: 'Photograph a receipt',
+    pick: 'Choose a picture',
+    quota: 'Vouchers left this month: {left} / {limit}',
+    quotaOver: 'The monthly voucher allowance has been exceeded.',
+    uploading: 'Sending the picture.',
+    reading: 'Reading the receipt.',
+    readSlow: 'Reading is taking longer than usual. The receipt appears in the list when it is ready.',
+    reviewTitle: 'Check the receipt',
+    vendor: 'Seller',
+    date: 'Date',
+    total: 'Total (€)',
+    account: 'Account',
+    aiFailed: 'The receipt could not be read automatically. Fill in the details yourself or photograph it again.',
+    approve: 'Approve',
+    save: 'Save changes',
+    remove: 'Delete',
+    removeConfirm: 'Delete this receipt?',
+    close: 'Close',
+    approved: 'The receipt is approved. It waits to be booked in A1 Kirjaus on the computer.',
+    saved: 'Changes saved.',
+    removed: 'Receipt deleted.',
+    listTitle: 'Receipts',
+    listEmpty: 'No receipts.',
+    stProcessing: 'being read',
+    stReview: 'check',
+    stApproved: 'waiting to be booked',
+    stBooked: 'booked',
+    untitled: 'Receipt',
+    deactivate: 'Remove this phone’s activation',
+    deactivateConfirm: 'Remove this phone’s activation? The receipts stay.',
+    errInvalidCode: 'The code or the e-mail address does not match.',
+    errCodeUsed: 'The code has already been used. Ask for a new one.',
+    errCodeExpired: 'The code has expired. Ask for a new one.',
+    errInactive: 'The subscription is not active. Check it in the program on the computer.',
+    errQuota: 'The monthly voucher allowance is full. New receipts cannot be sent before the next period.',
+    errTooMany: 'Too many attempts. Please try again later.',
+    errMail: 'The e-mail could not be sent. Try again in a moment.',
+    errEnded: 'This phone’s activation has ended. Activate the phone again.',
+    errImage: 'The picture could not be read. Try photographing the receipt again.',
+    errAccount: 'An account number has four digits.',
+    errTotal: 'The total is not a number.',
+    errNetwork: 'The server could not be reached. Check the connection and try again.',
+    errGeneral: 'That did not work. Try again in a moment.',
+    phone: 'Phone'
+  }
+}[locale];
+
+const field = 'mt-1 w-full rounded-md border border-a1-line bg-white px-3 py-3 text-[16px] text-a1-ink focus:outline-none focus:ring-4 focus:ring-a1-green/20';
+const label = 'block text-[13px] font-medium text-a1-muted mt-4';
+---
+<div
+  id="rc"
+  class="mt-8 max-w-xl"
+  data-api={api}
+  data-open={open ? 'true' : 'false'}
+  data-locale={locale}
+  data-text={JSON.stringify(text)}
+>
+  <p id="rc-closed" class="a1-card a1-prose" hidden>{text.closed}</p>
+
+  <p
+    id="rc-message"
+    role="status"
+    aria-live="polite"
+    hidden
+    class="mb-4 rounded-lg border border-a1-line bg-white px-4 py-3 text-[14px] text-a1-body"
+  ></p>
+
+  {/* Not activated yet */}
+  <section id="rc-activate" class="a1-card" hidden>
+    <h2 class="a1-h3">{text.activateTitle}</h2>
+    <p class="a1-prose mt-3">{text.activateLead}</p>
+    <form id="rc-request-form" novalidate>
+      <label class={label} for="rc-email">{text.email}</label>
+      <input id="rc-email" type="email" autocomplete="email" inputmode="email" required class={field} />
+      <button type="submit" class="a1-btn-ghost mt-4 w-full">{text.sendCode}</button>
+    </form>
+    <form id="rc-activate-form" novalidate>
+      <label class={label} for="rc-code">{text.code}</label>
+      <input id="rc-code" type="text" autocomplete="one-time-code" autocapitalize="off" autocorrect="off" spellcheck="false" required class={field} />
+      <button type="submit" class="a1-btn-primary mt-4 w-full">{text.activate}</button>
+    </form>
+    <div id="rc-devices" class="mt-6" hidden>
+      <p class="a1-prose">{text.deviceLimit}</p>
+      <ul id="rc-device-list" class="mt-3 space-y-2"></ul>
+    </div>
+  </section>
+
+  {/* Activated */}
+  <section id="rc-main" hidden>
+    <p id="rc-quota" class="text-[13px] text-a1-muted"></p>
+    <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <label class="a1-btn-primary cursor-pointer py-4 text-base">
+        {text.capture}
+        <input id="rc-camera" type="file" accept="image/*" capture="environment" class="sr-only" />
+      </label>
+      <label class="a1-btn-ghost cursor-pointer py-4 text-base">
+        {text.pick}
+        <input id="rc-file" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" />
+      </label>
+    </div>
+
+    <section id="rc-review" class="a1-card mt-6" hidden>
+      <h2 class="a1-h3">{text.reviewTitle}</h2>
+      <img id="rc-image" alt="" class="mt-4 max-h-80 w-full rounded-md border border-a1-line bg-white object-contain" hidden />
+      <p id="rc-ai-note" class="mt-4 text-[14px] text-a1-body" hidden></p>
+      <form id="rc-review-form" novalidate>
+        <label class={label} for="rc-vendor">{text.vendor}</label>
+        <input id="rc-vendor" type="text" maxlength="200" class={field} />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class={label} for="rc-date">{text.date}</label>
+            <input id="rc-date" type="date" class={field} />
+          </div>
+          <div>
+            <label class={label} for="rc-total">{text.total}</label>
+            <input id="rc-total" type="text" inputmode="decimal" class={field} />
+          </div>
+        </div>
+        <label class={label} for="rc-account">{text.account}</label>
+        <input id="rc-account" type="text" inputmode="numeric" maxlength="4" class={field} />
+        <p id="rc-account-name" class="mt-1 text-[13px] text-a1-muted"></p>
+        <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <button id="rc-approve" type="submit" class="a1-btn-primary"></button>
+          <button id="rc-remove" type="button" class="a1-btn-ghost">{text.remove}</button>
+          <button id="rc-close" type="button" class="a1-btn-ghost">{text.close}</button>
+        </div>
+      </form>
+    </section>
+
+    <h2 class="a1-h3 mt-10">{text.listTitle}</h2>
+    <ul id="rc-list" class="mt-3 divide-y divide-a1-line rounded-a1 border border-a1-line bg-a1-card"></ul>
+
+    <button id="rc-deactivate" type="button" class="mt-10 text-[13px] text-a1-muted underline underline-offset-4">
+      {text.deactivate}
+    </button>
+  </section>
+</div>
+
+<script>
+  type Receipt = {
+    id: string;
+    status: 'processing' | 'pending_review' | 'approved' | 'booked' | 'discarded';
+    vendor: string | null;
+    receiptDate: string | null;
+    totalEur: string | number | null;
+    accountCode: string | null;
+    accountName: string | null;
+    imageUrl?: string;
+    ai?: { error: string | null; reasoning: string | null };
+  };
+  type Answer = { status: number; body: Record<string, any> };
+
+  const root = document.getElementById('rc') as HTMLElement;
+  const api = root.dataset.api ?? '';
+  const locale = root.dataset.locale ?? 'fi';
+  const t = JSON.parse(root.dataset.text ?? '{}') as Record<string, string>;
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+
+  // ── What this browser remembers ───────────────────────────────────────
+  // The refresh token is the phone's key to the subscription. It rotates on
+  // every use, so the newest one is always written back.
+  const KEYS = { refresh: 'a1k.refresh', device: 'a1k.device', email: 'a1k.email' };
+  const keep = {
+    get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } },
+    set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
+    drop: (k: string) => { try { localStorage.removeItem(k); } catch { /* private mode */ } }
+  };
+  const device = () => {
+    let id = keep.get(KEYS.device);
+    if (!id) {
+      id = crypto.randomUUID();
+      keep.set(KEYS.device, id);
+    }
+    return id;
+  };
+  let session: { key: string; expires: number } | null = null;
+
+  // ── Messages ──────────────────────────────────────────────────────────
+  const say = (message?: string) => {
+    const box = $('rc-message');
+    box.textContent = message ?? '';
+    box.hidden = !message;
+    if (message) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+  const failure = (a: Answer): string => {
+    const error = String(a.body.error ?? '');
+    if (a.status === 0) return t.errNetwork;
+    if (error === 'subscription_inactive') return t.errInactive;
+    if (error === 'quota_exceeded') return t.errQuota;
+    if (a.status === 429) return t.errTooMany;
+    return t.errGeneral;
+  };
+
+  // ── Server ────────────────────────────────────────────────────────────
+  const send = async (method: string, path: string, body?: unknown, bearer?: string): Promise<Answer> => {
+    try {
+      const res = await fetch(api + path, {
+        method,
+        headers: {
+          ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+          ...(bearer ? { Authorization: `Bearer ${bearer}` } : {})
+        },
+        body: body !== undefined ? JSON.stringify(body) : undefined
+      });
+      let parsed: Record<string, any> = {};
+      try { parsed = await res.json(); } catch { /* no body */ }
+      return { status: res.status, body: parsed };
+    } catch {
+      return { status: 0, body: {} };
+    }
+  };
+
+  const takeSession = (body: Record<string, any>) => {
+    if (body.refreshToken) keep.set(KEYS.refresh, body.refreshToken);
+    session = { key: body.sessionKey, expires: Date.parse(body.expiresAt) };
+    showQuota(body);
+  };
+
+  /** One refresh at a time: the token rotates, so two at once would race. */
+  let refreshing: Promise<string | null> | null = null;
+  const sessionKey = (force = false): Promise<string | null> => {
+    if (!force && session && session.expires - Date.now() > 60_000) return Promise.resolve(session.key);
+    refreshing ??= (async () => {
+      const token = keep.get(KEYS.refresh);
+      if (!token) return null;
+      const a = await send('POST', '/api/refresh', { refreshToken: token, deviceFingerprint: device() });
+      if (a.status === 200) {
+        takeSession(a.body);
+        return session!.key;
+      }
+      session = null;
+      if (a.status === 401 && a.body.reason !== 'subscription_inactive') {
+        // The server no longer knows this phone.
+        keep.drop(KEYS.refresh);
+        show();
+        say(t.errEnded);
+      } else {
+        say(failure(a));
+      }
+      return null;
+    })().finally(() => { refreshing = null; });
+    return refreshing;
+  };
+
+  /** A call with the session; a session the server has forgotten is renewed once. */
+  const call = async (method: string, path: string, body?: unknown): Promise<Answer | null> => {
+    let key = await sessionKey();
+    if (!key) return null;
+    let a = await send(method, path, body, key);
+    if (a.status === 401) {
+      key = await sessionKey(true);
+      if (!key) return null;
+      a = await send(method, path, body, key);
+    }
+    return a;
+  };
+
+  // ── Screens ───────────────────────────────────────────────────────────
+  const activated = () => !!keep.get(KEYS.refresh);
+  const show = () => {
+    const isOpen = root.dataset.open === 'true';
+    $('rc-closed').hidden = isOpen;
+    $('rc-activate').hidden = !isOpen || activated();
+    $('rc-main').hidden = !isOpen || !activated();
+    if (!activated()) $('rc-devices').hidden = true;
+  };
+  const showQuota = (q: Record<string, any>) => {
+    if (typeof q.opsLimit !== 'number') return;
+    $('rc-quota').textContent = q.overLimit
+      ? t.quotaOver
+      : t.quota.replace('{left}', String(q.opsRemaining)).replace('{limit}', String(q.opsLimit));
+  };
+  const busy = (form: HTMLElement, on: boolean) =>
+    form.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input').forEach((e) => (e.disabled = on));
+
+  // ── Activation ────────────────────────────────────────────────────────
+  const email = () => ($<HTMLInputElement>('rc-email').value || '').trim();
+  const phoneName = () => {
+    const ua = navigator.userAgent;
+    const model = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : '';
+    return model ? `${t.phone} (${model})` : t.phone;
+  };
+  const platform = () => (/iPhone|iPad/.test(navigator.userAgent) ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : undefined);
+
+  $('rc-request-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const input = $<HTMLInputElement>('rc-email');
+    if (!input.checkValidity()) { input.focus(); return; }
+    busy($('rc-request-form'), true);
+    const a = await send('POST', '/api/activate/request', { email: email() });
+    busy($('rc-request-form'), false);
+    say(a.status === 200 ? t.codeSent : a.status === 503 ? t.errMail : failure(a));
+    if (a.status === 200) $('rc-code').focus();
+  });
+
+  const activate = async (revokeDeviceId?: string) => {
+    const code = $<HTMLInputElement>('rc-code').value.trim();
+    if (!$<HTMLInputElement>('rc-email').checkValidity() || !email()) { $('rc-email').focus(); return; }
+    if (code.length < 8) { $('rc-code').focus(); return; }
+    busy($('rc-activate'), true);
+    const a = await send('POST', '/api/activate', {
+      email: email(),
+      activationCode: code,
+      deviceFingerprint: device(),
+      deviceName: phoneName(),
+      ...(platform() ? { platform: platform() } : {}),
+      ...(revokeDeviceId ? { revokeDeviceId } : {})
+    });
+    busy($('rc-activate'), false);
+    if (a.status === 200) {
+      keep.set(KEYS.email, email());
+      takeSession(a.body);
+      $<HTMLInputElement>('rc-code').value = '';
+      say();
+      show();
+      void list();
+      return;
+    }
+    if (a.status === 409 && a.body.error === 'device_limit') {
+      // The code is not spent: pick a device to give up and try again.
+      const ul = $('rc-device-list');
+      ul.replaceChildren();
+      for (const d of (a.body.devices ?? []) as Array<Record<string, string>>) {
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between gap-3 rounded-md border border-a1-line bg-white px-3 py-2';
+        const name = document.createElement('span');
+        name.className = 'text-[14px] text-a1-ink';
+        const seen = d.lastSeenAt ? new Date(d.lastSeenAt).toLocaleDateString(locale === 'fi' ? 'fi-FI' : 'en-GB') : '';
+        name.textContent = seen ? `${d.name} (${t.lastSeen} ${seen})` : d.name;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'a1-btn-ghost px-3 py-2';
+        button.textContent = t.release;
+        button.addEventListener('click', () => void activate(d.id));
+        li.append(name, button);
+        ul.append(li);
+      }
+      $('rc-devices').hidden = false;
+      say();
+      return;
+    }
+    const error = String(a.body.error ?? '');
+    say(error === 'invalid_code' ? t.errInvalidCode
+      : error === 'code_used' ? t.errCodeUsed
+      : error === 'code_expired' ? t.errCodeExpired
+      : failure(a));
+  };
+  $('rc-activate-form').addEventListener('submit', (e) => { e.preventDefault(); void activate(); });
+
+  $('rc-deactivate').addEventListener('click', async () => {
+    if (!confirm(t.deactivateConfirm)) return;
+    // Best effort: give the seat back, then forget locally whatever the answer.
+    const devices = await call('GET', '/api/status/devices');
+    const own = ((devices?.body.devices ?? []) as Array<Record<string, any>>).find((d) => d.current);
+    if (own) await call('DELETE', `/api/status/devices/${own.id}`);
+    keep.drop(KEYS.refresh);
+    session = null;
+    closeReview();
+    say();
+    show();
+  });
+
+  // ── Capture ───────────────────────────────────────────────────────────
+  /** A phone photo is far larger than reading needs: at most 2000 px, as JPEG. */
+  const shrink = async (file: File): Promise<Blob | null> => {
+    try {
+      const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return null;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      return await new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.85));
+    } catch {
+      return null;
+    }
+  };
+
+  const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+  let localPicture: { id: string; url: string } | null = null;
+
+  const capture = async (input: HTMLInputElement) => {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    closeReview();
+    say(t.uploading);
+    const picture = await shrink(file);
+    if (!picture) { say(t.errImage); return; }
+
+    const up = await call('POST', '/api/receipts/upload-url', { contentType: 'image/jpeg', byteSize: picture.size });
+    if (!up) return;
+    if (up.status !== 200) { say(failure(up)); return; }
+    let stored = false;
+    try {
+      // Straight to storage: the address is its own permission, no session goes along.
+      const put = await fetch(up.body.uploadUrl, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: picture });
+      stored = put.ok;
+    } catch { /* stays false */ }
+    if (!stored) { say(t.errNetwork); return; }
+
+    const created = await call('POST', '/api/receipts', {
+      imageKey: up.body.imageKey,
+      capturedAt: new Date().toISOString(),
+      byteSize: picture.size
+    });
+    if (!created) return;
+    if (created.status !== 202) { say(failure(created)); return; }
+    const id = String(created.body.receiptId);
+    if (localPicture) URL.revokeObjectURL(localPicture.url);
+    localPicture = { id, url: URL.createObjectURL(picture) };
+
+    say(t.reading);
+    void list();
+    for (let i = 0; i < 40; i++) {
+      await wait(1500);
+      const got = await call('GET', `/api/receipts/${id}`);
+      if (!got) return;
+      if (got.status === 200 && got.body.status !== 'processing') {
+        say();
+        review(got.body as Receipt);
+        void list();
+        return;
+      }
+      if (got.status === 404) break;
+    }
+    say(t.readSlow);
+    void list();
+  };
+  for (const id of ['rc-camera', 'rc-file']) {
+    $<HTMLInputElement>(id).addEventListener('change', (e) => void capture(e.currentTarget as HTMLInputElement));
+  }
+
+  // ── Review ────────────────────────────────────────────────────────────
+  let current: Receipt | null = null;
+  const totalText = (v: Receipt['totalEur']) => (v === null || v === '' ? '' : Number(v).toFixed(2).replace('.', ','));
+  const parseTotal = (s: string) => Number(s.replace(/\s/g, '').replace(',', '.'));
+
+  function closeReview() {
+    current = null;
+    $('rc-review').hidden = true;
+  }
+
+  function review(r: Receipt) {
+    current = r;
+    const image = $<HTMLImageElement>('rc-image');
+    // The picture just taken is already here; an older one comes from storage.
+    const src = localPicture?.id === r.id ? localPicture.url : safeImage(r.imageUrl);
+    image.hidden = !src;
+    if (src) image.src = src;
+    $<HTMLInputElement>('rc-vendor').value = r.vendor ?? '';
+    $<HTMLInputElement>('rc-date').value = r.receiptDate ?? '';
+    $<HTMLInputElement>('rc-total').value = totalText(r.totalEur);
+    $<HTMLInputElement>('rc-account').value = r.accountCode ?? '';
+    $('rc-account-name').textContent = r.accountName ?? '';
+    const note = $('rc-ai-note');
+    note.textContent = r.ai?.error ? t.aiFailed : (r.ai?.reasoning ?? '');
+    note.hidden = !note.textContent;
+    $('rc-approve').textContent = r.status === 'pending_review' ? t.approve : t.save;
+    const final = r.status === 'booked';
+    $('rc-review-form').querySelectorAll<HTMLInputElement>('input').forEach((e) => (e.disabled = final));
+    $('rc-approve').hidden = final;
+    $('rc-remove').hidden = final;
+    $('rc-review').hidden = false;
+    $('rc-review').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+
+  /** A picture is shown only from an https address (or this machine, in development). */
+  function safeImage(address: unknown): string | null {
+    if (typeof address !== 'string') return null;
+    try {
+      const url = new URL(address);
+      const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+      return url.protocol === 'https:' || (url.protocol === 'http:' && local) ? url.href : null;
+    } catch {
+      return null;
+    }
+  }
+
+  $('rc-review-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!current) return;
+    const r = current;
+    // Only what the user changed goes to the server.
+    const changes: Record<string, unknown> = {};
+    const vendor = $<HTMLInputElement>('rc-vendor').value.trim();
+    const date = $<HTMLInputElement>('rc-date').value;
+    const totalRaw = $<HTMLInputElement>('rc-total').value.trim();
+    const account = $<HTMLInputElement>('rc-account').value.trim();
+    if (vendor !== (r.vendor ?? '')) changes.vendor = vendor;
+    if (date && date !== (r.receiptDate ?? '')) changes.receiptDate = date;
+    if (totalRaw !== totalText(r.totalEur)) {
+      const total = parseTotal(totalRaw);
+      if (totalRaw === '' || !Number.isFinite(total)) { say(t.errTotal); $('rc-total').focus(); return; }
+      changes.totalEur = total;
+    }
+    if (account !== (r.accountCode ?? '')) {
+      if (!/^\d{4}$/.test(account)) { say(t.errAccount); $('rc-account').focus(); return; }
+      changes.accountCode = account;
+    }
+
+    busy($('rc-review-form'), true);
+    let done = true;
+    if (Object.keys(changes).length > 0) {
+      const patched = await call('PATCH', `/api/receipts/${r.id}`, changes);
+      done = patched?.status === 200;
+      if (patched && !done) say(failure(patched));
+    }
+    if (done && r.status === 'pending_review') {
+      const approved = await call('POST', `/api/receipts/${r.id}/approve`);
+      done = approved?.status === 200;
+      if (approved && !done) say(failure(approved));
+    }
+    busy($('rc-review-form'), false);
+    if (!done) return;
+    say(r.status === 'pending_review' ? t.approved : t.saved);
+    closeReview();
+    void list();
+  });
+
+  $('rc-remove').addEventListener('click', async () => {
+    if (!current || !confirm(t.removeConfirm)) return;
+    const a = await call('DELETE', `/api/receipts/${current.id}`);
+    if (!a) return;
+    if (a.status !== 200 && a.status !== 404) { say(failure(a)); return; }
+    say(t.removed);
+    closeReview();
+    void list();
+  });
+  $('rc-close').addEventListener('click', closeReview);
+
+  // ── List ──────────────────────────────────────────────────────────────
+  const statusText: Record<string, string> = {
+    processing: t.stProcessing, pending_review: t.stReview, approved: t.stApproved, booked: t.stBooked
+  };
+  const dateText = (iso: string | null) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso ?? '');
+    return m ? `${Number(m[3])}.${Number(m[2])}.${m[1]}` : '';
+  };
+
+  async function list() {
+    const a = await call('GET', '/api/receipts?limit=30');
+    if (!a || a.status !== 200) return;
+    // A read receipt uses the allowance: show what is left now.
+    void call('GET', '/api/status').then((st) => { if (st?.status === 200) showQuota(st.body); });
+    const ul = $('rc-list');
+    ul.replaceChildren();
+    const receipts = (a.body.receipts ?? []) as Receipt[];
+    if (receipts.length === 0) {
+      const li = document.createElement('li');
+      li.className = 'px-4 py-4 text-[14px] text-a1-muted';
+      li.textContent = t.listEmpty;
+      ul.append(li);
+      return;
+    }
+    for (const r of receipts) {
+      const li = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'flex w-full items-center justify-between gap-3 px-4 py-3 text-left';
+      const left = document.createElement('span');
+      left.className = 'min-w-0';
+      const name = document.createElement('span');
+      name.className = 'block truncate text-[15px] text-a1-ink';
+      name.textContent = r.vendor || t.untitled;
+      const sub = document.createElement('span');
+      sub.className = 'block text-[12px] ' + (r.status === 'pending_review' ? 'font-semibold text-a1-green' : 'text-a1-muted');
+      sub.textContent = [dateText(r.receiptDate), statusText[r.status] ?? ''].filter(Boolean).join(' · ');
+      left.append(name, sub);
+      const total = document.createElement('span');
+      total.className = 'shrink-0 font-serif text-[15px] text-a1-ink';
+      total.textContent = r.totalEur === null ? '' : `${totalText(r.totalEur)} €`;
+      button.append(left, total);
+      button.disabled = r.status === 'processing';
+      button.addEventListener('click', async () => {
+        const got = await call('GET', `/api/receipts/${r.id}`);
+        if (!got) return;
+        if (got.status === 200) review(got.body as Receipt);
+        else { say(failure(got)); void list(); }
+      });
+      li.append(button);
+      ul.append(li);
+    }
+  }
+
+  // ── Start ─────────────────────────────────────────────────────────────
+  const remembered = keep.get(KEYS.email);
+  if (remembered) $<HTMLInputElement>('rc-email').value = remembered;
+  show();
+  if (root.dataset.open === 'true' && activated()) void list();
+</script>

@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import ReceiptCapture from '../../components/ReceiptCapture.astro';
+---
+<Base
+  lang="en"
+  title="Photograph a receipt — A1 Kirjaus"
+  description="Photograph a receipt with your phone. A1 Kirjaus reads it and it waits to be booked in the program on your computer."
+  noindex
+>
+  <section class="a1-container pt-10 pb-24">
+    <p class="a1-label mb-4">Phone receipts</p>
+    <h1 class="a1-h1">Photograph a receipt</h1>
+    <p class="a1-prose mt-6 max-w-xl">
+      Photograph a receipt as soon as you get it. The AI reads the seller, the date and the total
+      and suggests an account. Check the details and approve: the receipt waits on the Kirjaus page
+      of A1 Kirjaus on your computer, with the picture attached.
+    </p>
+    <ReceiptCapture locale="en" />
+  </section>
+</Base>

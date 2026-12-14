@@ -21,6 +21,7 @@ const fiToEn: Record<string, string> = {
   '/lataa': '/en/download',
   '/kumppanit': '/en/partners',
   '/asiakas': '/en/account',
+  '/kuitti': '/en/receipt',
   '/kiitos': '/en/thanks',
   '/kayttoehdot': '/en/terms',
   '/tietosuoja': '/en/privacy'
@@ -115,7 +116,8 @@ const isActive = (href: string) =>
   </head>
   <body class="min-h-screen flex flex-col">
     <header class="border-b border-a1-line bg-a1-bg/85 backdrop-blur-sm sticky top-0 z-20">
-      <div class="a1-container flex items-center justify-between h-16">
+      {/* On a phone the navigation does not fit beside the name: it drops to a second row. */}
+      <div class="a1-container flex flex-wrap items-center justify-between gap-y-1 py-2 min-h-16 md:py-0 md:h-16">
         <a href={t.homeHref} class="flex items-baseline gap-1.5" aria-label={t.homeAria}>
           <span class="font-sans text-[18px] font-bold tracking-tight text-a1-ink">A1</span>
           <span class="font-sans text-[18px] font-semibold tracking-tight text-a1-green">Kirjaus</span>
@@ -127,7 +129,7 @@ const isActive = (href: string) =>
                 href={item.href}
                 aria-current={isActive(item.href) ? 'page' : undefined}
                 class:list={[
-                  'px-3 py-2 text-[13px] font-medium rounded-md transition-colors',
+                  'px-2 sm:px-3 py-2 text-[13px] font-medium rounded-md transition-colors',
                   isActive(item.href)
                     ? 'text-a1-ink bg-white border border-a1-line shadow-sm'
                     : 'text-a1-muted hover:text-a1-ink hover:bg-white/60'

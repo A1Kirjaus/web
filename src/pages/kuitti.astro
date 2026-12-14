@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import ReceiptCapture from '../components/ReceiptCapture.astro';
+---
+<Base
+  title="Kuvaa kuitti — A1 Kirjaus"
+  description="Kuvaa kuitti puhelimella. A1 Kirjaus lukee sen ja se odottaa kirjausta tietokoneen ohjelmassa."
+  noindex
+>
+  <section class="a1-container pt-10 pb-24">
+    <p class="a1-label mb-4">Puhelimen kuitit</p>
+    <h1 class="a1-h1">Kuvaa kuitti</h1>
+    <p class="a1-prose mt-6 max-w-xl">
+      Kuvaa kuitti heti kun saat sen. Tekoäly lukee myyjän, päivämäärän, summan ja ehdottaa tilin.
+      Tarkista tiedot ja hyväksy: kuitti odottaa kirjausta tietokoneen A1 Kirjaus -ohjelman
+      Kirjaus-sivulla, kuva liitteenä.
+    </p>
+    <ReceiptCapture locale="fi" />
+  </section>
+</Base>

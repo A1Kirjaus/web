@@ -3,11 +3,15 @@
 // payment page for that tier. The server picks the price and creates the
 // Stripe checkout; this page only forwards the browser to the address it
 // returns. PUBLIC_API_URL overrides the server address for local testing.
+// Until PUBLIC_CHECKOUT_OPEN is "true" the buttons answer "not open yet"
+// themselves and never call the server: before launch the server does not
+// know this site, and a blocked call would read as a fault to the visitor.
 interface Props {
   locale: 'fi' | 'en';
 }
 const { locale } = Astro.props;
 const api = (import.meta.env.PUBLIC_API_URL ?? 'https://api.a1kirjaus.com').replace(/\/+$/, '');
+const open = import.meta.env.PUBLIC_CHECKOUT_OPEN === 'true';
 
 const text = {
   fi: {
@@ -31,6 +35,7 @@ const text = {
   hidden
   class="mt-5 rounded-lg border border-a1-line bg-white px-4 py-3 text-[14px] text-a1-body"
   data-api={api}
+  data-open={open ? 'true' : 'false'}
   data-locale={locale}
   data-closed={text.closed}
   data-busy={text.busy}
@@ -66,6 +71,10 @@ const text = {
     button.addEventListener('click', async () => {
       if (!box) return;
       const data = box.dataset;
+      if (data.open !== 'true') {
+        say(data.closed);
+        return;
+      }
       buttons.forEach((b) => (b.disabled = true));
       say(data.busy);
       let message = data.failed;

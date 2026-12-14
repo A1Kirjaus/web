@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import AccountAccess from '../components/AccountAccess.astro';
 ---
 <Base title="Asiakasalue — A1 Kirjaus" description="Tilauksen hallinta ja laskut.">
   <section class="a1-container pt-16 pb-24">
@@ -9,28 +10,6 @@ import Base from '../layouts/Base.astro';
       A1 Kirjaus ei käytä erillistä verkkokirjautumista. Tilauksen hallinta, laskut ja
       maksutapatiedot avautuvat suoraan maksunvälittäjän asiakasportaalin kautta.
     </p>
-
-    <div class="a1-card mt-10 md:p-8 max-w-2xl">
-      <h2 class="a1-h3">Pääsy asiakasportaaliin</h2>
-      <p class="a1-prose mt-3">
-        Jokaisessa kuitti- ja laskutusviestissä on linkki maksunvälittäjän
-        asiakasportaaliin. Avaamalla linkin pääset hallinnoimaan tilaustasi, päivittämään
-        maksutavan ja lataamaan laskut.
-      </p>
-      <p class="a1-prose mt-3">
-        Jos et löydä viestiä tai tarvitset apua, ota yhteyttä:
-      </p>
-      <a href="mailto:info@a1kirjaus.com?subject=A1%20Kirjaus%20tilauksen%20hallinta" class="a1-btn-primary mt-6">
-        info@a1kirjaus.com
-      </a>
-    </div>
-
-    <div class="a1-card mt-4 md:p-8 max-w-2xl">
-      <h2 class="a1-h3">Aktivointikoodi katosi?</h2>
-      <p class="a1-prose mt-3">
-        Voimme lähettää aktivointikoodin uudelleen tilauksen yhteydessä käyttämääsi
-        sähköpostiosoitteeseen. Ota yhteyttä yllä olevaan osoitteeseen.
-      </p>
-    </div>
+    <AccountAccess locale="fi" />
   </section>
 </Base>

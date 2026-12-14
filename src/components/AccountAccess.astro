@@ -1,0 +1,198 @@
+---
+// The account page's two self-service routes, for a customer without the
+// program at hand. The site has no login: both are proven by e-mail.
+//
+//   1. A link to the payment provider's customer portal. The link comes back
+//      to this page with "#hallinta=<token>", and the page trades the token
+//      for the portal's address.
+//   2. A new activation code, for a subscription in force.
+//
+// PUBLIC_API_URL overrides the server address for local testing. Until
+// PUBLIC_CHECKOUT_OPEN is "true" the page shows the contact address instead
+// and never calls the server: before launch the server does not know this site.
+interface Props {
+  locale: 'fi' | 'en';
+}
+const { locale } = Astro.props;
+const api = (import.meta.env.PUBLIC_API_URL ?? 'https://api.a1kirjaus.com').replace(/\/+$/, '');
+const open = import.meta.env.PUBLIC_CHECKOUT_OPEN === 'true';
+
+const text = {
+  fi: {
+    portalTitle: 'Pääsy asiakasportaaliin',
+    portalLead: 'Kirjoita tilauksen sähköpostiosoite, niin lähetämme linkin maksunvälittäjän asiakasportaaliin. Siellä päivität maksutavan, lataat laskut, vaihdat tasoa ja perut tilauksen.',
+    programHint: 'Jos ohjelma on käsillä, sama portaali aukeaa suoraan: Asetukset, Tilaus, Hallitse tilausta.',
+    email: 'Tilauksen sähköpostiosoite',
+    sendLink: 'Lähetä linkki',
+    linkSent: 'Jos osoitteella on tilaus, linkki on lähetetty. Katso sähköpostisi. Linkki on voimassa 30 minuuttia.',
+    codeTitle: 'Aktivointikoodi katosi?',
+    codeLead: 'Lähetämme uuden aktivointikoodin samaan osoitteeseen. Koodilla otat ohjelman käyttöön uudella koneella.',
+    sendCode: 'Lähetä aktivointikoodi',
+    codeSent: 'Jos osoitteella on voimassa oleva tilaus, koodi on lähetetty. Katso sähköpostisi.',
+    opening: 'Avataan asiakasportaalia.',
+    linkExpired: 'Linkki on vanhentunut. Pyydä uusi linkki alta.',
+    tooMany: 'Liian monta yritystä. Yritä tunnin kuluttua uudelleen.',
+    mailFailed: 'Sähköpostin lähetys ei onnistunut. Yritä hetken kuluttua uudelleen.',
+    failed: 'Toiminto ei onnistunut. Yritä hetken kuluttua uudelleen tai kirjoita osoitteeseen info@a1kirjaus.com.',
+    closedPortal: 'Jokaisessa kuitti- ja laskutusviestissä on linkki maksunvälittäjän asiakasportaaliin. Avaamalla linkin pääset hallinnoimaan tilaustasi, päivittämään maksutavan ja lataamaan laskut.',
+    closedHelp: 'Jos et löydä viestiä tai tarvitset apua, ota yhteyttä:',
+    closedCode: 'Voimme lähettää aktivointikoodin uudelleen tilauksen yhteydessä käyttämääsi sähköpostiosoitteeseen. Ota yhteyttä yllä olevaan osoitteeseen.',
+    mailSubject: 'A1 Kirjaus tilauksen hallinta'
+  },
+  en: {
+    portalTitle: 'Customer portal access',
+    portalLead: 'Enter the e-mail address of your subscription and we send a link to the payment provider’s customer portal. There you update the payment method, download invoices, change the plan and cancel.',
+    programHint: 'With the program at hand, the same portal opens directly: Asetukset, Tilaus, Hallitse tilausta.',
+    email: 'Subscription e-mail address',
+    sendLink: 'Send link',
+    linkSent: 'If the address has a subscription, the link has been sent. Check your e-mail. The link works for 30 minutes.',
+    codeTitle: 'Lost your activation code?',
+    codeLead: 'We send a new activation code to the same address. The code sets up the program on a new computer.',
+    sendCode: 'Send activation code',
+    codeSent: 'If the address has an active subscription, a code has been sent. Check your e-mail.',
+    opening: 'Opening the customer portal.',
+    linkExpired: 'The link has expired. Ask for a new one below.',
+    tooMany: 'Too many attempts. Try again in an hour.',
+    mailFailed: 'The e-mail could not be sent. Try again in a moment.',
+    failed: 'That did not work. Try again in a moment or write to info@a1kirjaus.com.',
+    closedPortal: 'Every receipt and billing message contains a link to the payment provider’s customer portal. Open the link to manage your subscription, update your payment method and download invoices.',
+    closedHelp: 'If you cannot find the message or need help, get in touch:',
+    closedCode: 'We can resend the activation code to the e-mail address you used when subscribing. Contact the address above.',
+    mailSubject: 'A1 Kirjaus subscription'
+  }
+}[locale];
+
+const field = 'mt-1 w-full rounded-md border border-a1-line bg-white px-3 py-3 text-[16px] text-a1-ink focus:outline-none focus:ring-4 focus:ring-a1-green/20';
+---
+{open ? (
+  <div
+    id="account"
+    class="mt-10 max-w-2xl"
+    data-api={api}
+    data-locale={locale}
+    data-text={JSON.stringify(text)}
+  >
+    <p
+      id="account-message"
+      role="status"
+      aria-live="polite"
+      hidden
+      class="mb-4 rounded-lg border border-a1-line bg-white px-4 py-3 text-[14px] text-a1-body"
+    ></p>
+
+    <div class="a1-card md:p-8">
+      <h2 class="a1-h3">{text.portalTitle}</h2>
+      <p class="a1-prose mt-3">{text.portalLead}</p>
+      <form id="account-form" novalidate>
+        <label class="block text-[13px] font-medium text-a1-muted mt-5" for="account-email">{text.email}</label>
+        <input id="account-email" type="email" autocomplete="email" inputmode="email" required class={field} />
+        <button type="submit" class="a1-btn-primary mt-4 w-full sm:w-auto">{text.sendLink}</button>
+      </form>
+      <p class="mt-5 text-[13px] text-a1-muted">{text.programHint}</p>
+    </div>
+
+    <div class="a1-card mt-4 md:p-8">
+      <h2 class="a1-h3">{text.codeTitle}</h2>
+      <p class="a1-prose mt-3">{text.codeLead}</p>
+      <button id="account-code" type="button" class="a1-btn-ghost mt-4 w-full sm:w-auto">{text.sendCode}</button>
+    </div>
+  </div>
+) : (
+  <>
+    <div class="a1-card mt-10 md:p-8 max-w-2xl">
+      <h2 class="a1-h3">{text.portalTitle}</h2>
+      <p class="a1-prose mt-3">{text.closedPortal}</p>
+      <p class="a1-prose mt-3">{text.closedHelp}</p>
+      <a href={`mailto:info@a1kirjaus.com?subject=${encodeURIComponent(text.mailSubject)}`} class="a1-btn-primary mt-6">
+        info@a1kirjaus.com
+      </a>
+    </div>
+    <div class="a1-card mt-4 md:p-8 max-w-2xl">
+      <h2 class="a1-h3">{text.codeTitle}</h2>
+      <p class="a1-prose mt-3">{text.closedCode}</p>
+    </div>
+  </>
+)}
+
+<script>
+  const root = document.getElementById('account');
+  if (root) {
+    const api = root.dataset.api ?? '';
+    const locale = root.dataset.locale ?? 'fi';
+    const t = JSON.parse(root.dataset.text ?? '{}') as Record<string, string>;
+    const box = document.getElementById('account-message') as HTMLElement;
+    const form = document.getElementById('account-form') as HTMLFormElement;
+    const email = document.getElementById('account-email') as HTMLInputElement;
+    const codeButton = document.getElementById('account-code') as HTMLButtonElement;
+
+    const say = (message?: string) => {
+      box.textContent = message ?? '';
+      box.hidden = !message;
+      if (message) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    };
+    const busy = (on: boolean) =>
+      root.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input').forEach((e) => (e.disabled = on));
+
+    const post = async (path: string, body: unknown): Promise<{ status: number; body: Record<string, any> }> => {
+      try {
+        const res = await fetch(api + path, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        let parsed: Record<string, any> = {};
+        try { parsed = await res.json(); } catch { /* no body */ }
+        return { status: res.status, body: parsed };
+      } catch {
+        return { status: 0, body: {} };
+      }
+    };
+    const failure = (status: number) => (status === 429 ? t.tooMany : status === 503 ? t.mailFailed : t.failed);
+
+    // Only ever forward to a page served over https (or to this machine, in development).
+    const safe = (address: unknown): string | null => {
+      if (typeof address !== 'string') return null;
+      try {
+        const url = new URL(address);
+        const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+        return url.protocol === 'https:' || (url.protocol === 'http:' && local) ? url.href : null;
+      } catch {
+        return null;
+      }
+    };
+
+    // Arriving from the mailed link. The token is taken out of the address at
+    // once, so that it is not copied or bookmarked along with it.
+    const fromLink = /^#hallinta=([\w.-]{20,2000})$/.exec(window.location.hash);
+    if (fromLink) {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      say(t.opening);
+      busy(true);
+      void post('/api/portal/open', { token: fromLink[1], locale }).then((a) => {
+        const address = a.status === 200 ? safe(a.body.url) : null;
+        if (address) {
+          window.location.assign(address);
+          return;
+        }
+        busy(false);
+        say(a.status === 401 ? t.linkExpired : failure(a.status));
+      });
+    }
+
+    const ask = async (path: string, sent: string) => {
+      if (!email.value.trim() || !email.checkValidity()) {
+        email.focus();
+        return;
+      }
+      busy(true);
+      const a = await post(path, { email: email.value.trim(), locale });
+      busy(false);
+      say(a.status === 200 ? sent : failure(a.status));
+    };
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      void ask('/api/portal/request', t.linkSent);
+    });
+    codeButton.addEventListener('click', () => void ask('/api/activate/request', t.codeSent));
+  }
+</script>

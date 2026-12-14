@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import AccountAccess from '../../components/AccountAccess.astro';
 ---
 <Base lang="en" title="Account — A1 Kirjaus" description="Subscription management and invoices.">
   <section class="a1-container pt-16 pb-24">
@@ -9,28 +10,6 @@ import Base from '../../layouts/Base.astro';
       A1 Kirjaus does not have a separate web login. Subscription management, invoices and
       payment-method details open directly through the payment provider's customer portal.
     </p>
-
-    <div class="a1-card mt-10 md:p-8 max-w-2xl">
-      <h2 class="a1-h3">Customer portal access</h2>
-      <p class="a1-prose mt-3">
-        Every receipt and billing message contains a link to the payment provider's
-        customer portal. Open the link to manage your subscription, update your payment
-        method and download invoices.
-      </p>
-      <p class="a1-prose mt-3">
-        If you cannot find the message or need help, get in touch:
-      </p>
-      <a href="mailto:info@a1kirjaus.com?subject=A1%20Kirjaus%20subscription" class="a1-btn-primary mt-6">
-        info@a1kirjaus.com
-      </a>
-    </div>
-
-    <div class="a1-card mt-4 md:p-8 max-w-2xl">
-      <h2 class="a1-h3">Lost your activation code?</h2>
-      <p class="a1-prose mt-3">
-        We can resend the activation code to the email address you used when subscribing.
-        Contact the address above.
-      </p>
-    </div>
+    <AccountAccess locale="en" />
   </section>
 </Base>
